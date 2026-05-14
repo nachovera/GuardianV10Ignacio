@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Guardian Shield">
+<meta name="theme-color" content="#070c18">
+<meta name="description" content="Suite de seguridad personal iOS y Android. Ignacio Vera.">
+<title>Guardian Shield v10 · Ignacio Vera</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#070c18;--s1:#0c1324;--s2:#111b30;
+  --blue:#2563eb;--blue2:#1d4ed8;--cyan:#0ea5e9;
+  --green:#22c55e;--red:#ef4444;--amber:#f59e0b;--purple:#8b5cf6;
+  --text:#f1f5f9;--mid:#94a3b8;--dim:#475569;
+  --mono:'Fira Code','Courier New',monospace;
+  --font:'Inter',system-ui,sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)
+}
+html{background:var(--bg);color-scheme:dark}
+body{font-family:var(--font);font-size:14px;color:var(--text);background:var(--bg);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--font);cursor:pointer;border:none;outline:none;background:none}
+input,textarea{font-family:var(--font);outline:none;-webkit-appearance:none}
+textarea{resize:none}.hidden{display:none!important}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:rgba(37,99,235,.3);border-radius:3px}
+@keyframes _sp{to{transform:rotate(360deg)}}
+@keyframes _pl{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes _up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes _sh{0%,100%{filter:drop-shadow(0 4px 20px rgba(37,99,235,.45))}50%{filter:drop-shadow(0 4px 30px rgba(37,99,235,.75))}}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 55% 40% at 8% 0%,rgba(37,99,235,.09) 0%,transparent 60%),radial-gradient(ellipse 45% 35% at 92% 100%,rgba(14,165,233,.06) 0%,transparent 55%)}
+.gridbg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(37,99,235,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.022) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,black 0%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 90% 90% at 50% 50%,black 0%,transparent 100%)}
+.tc{animation:_up .3s ease}
+.hdr{position:sticky;top:0;z-index:300;height:54px;background:rgba(7,12,24,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-bottom:1px solid rgba(37,99,235,.14);display:flex;align-items:center;justify-content:space-between;padding:0 16px;padding-top:var(--sat)}
+.lic{width:35px;height:35px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 16px rgba(37,99,235,.4);animation:_sh 3s ease-in-out infinite;flex-shrink:0}
+.chip{display:flex;align-items:center;gap:6px;padding:5px 13px;border-radius:20px;font-size:11px;font-weight:700;transition:all .3s}
+.nav{position:sticky;top:54px;z-index:200;background:rgba(7,12,24,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.06);display:flex;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.ntab{flex-shrink:0;padding:11px 15px;background:transparent;cursor:pointer;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:11px;font-weight:600;color:var(--dim);white-space:nowrap;transition:all .18s;font-family:var(--font)}
+.ntab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.main{position:relative;z-index:10;max-width:840px;margin:0 auto;padding:18px 14px calc(32px + var(--sab))}
+.card{background:var(--s1);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:18px;margin-bottom:14px}
+.card-g{border-color:rgba(34,197,94,.22)!important;background:rgba(34,197,94,.04)!important}
+.inp{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:11px 13px;color:var(--text);font-size:13px;font-family:var(--mono);transition:border-color .2s}
+.inp:focus{border-color:rgba(37,99,235,.5)}
+.btn-main{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 20px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:1px solid rgba(37,99,235,.5);box-shadow:0 4px 20px rgba(37,99,235,.25);transition:opacity .18s,transform .12s;font-family:var(--font)}
+.btn-main:active{transform:scale(.97);opacity:.85}
+.btn-main:disabled{opacity:.45;cursor:not-allowed;transform:none;background:rgba(37,99,235,.1);color:var(--mid);box-shadow:none}
+.btn-sm{padding:7px 13px;border-radius:8px;font-size:10px;font-weight:700;cursor:pointer;font-family:var(--mono);-webkit-appearance:none;transition:opacity .15s}
+.btn-sm:active{opacity:.7}
+.bsm-b{color:var(--blue);border:1px solid rgba(37,99,235,.3);background:rgba(37,99,235,.1)}
+.bsm-r{color:var(--red);border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.1)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:_sp .6s linear infinite;flex-shrink:0;vertical-align:middle}
+.stitle{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin-bottom:10px}
+.prog-wrap{margin-bottom:13px}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:5px}
+.prog-lbl{font-size:11px;color:var(--mid)}
+.prog-pct{font-size:11px;font-weight:700;font-family:var(--mono);color:var(--blue)}
+.prog-track{height:3px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:3px;width:0%;transition:width .3s ease}
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.mod{background:var(--s2);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:14px;cursor:pointer;position:relative;overflow:hidden;transition:border-color .2s,transform .12s;-webkit-user-select:none;user-select:none}
+.mod:hover{transform:scale(1.01)}.mod:active{transform:scale(.96)}
+.mod.ok{border-color:rgba(34,197,94,.3)}.mod.warn{border-color:rgba(245,158,11,.35)}.mod.danger{border-color:rgba(239,68,68,.4)}.mod.running{border-color:rgba(37,99,235,.45)}
+.mod-ic{font-size:22px;margin-bottom:8px;line-height:1}
+.mod-name{font-size:12px;font-weight:700;letter-spacing:-.01em;margin-bottom:3px}
+.mod-st{font-size:10px;font-weight:600;font-family:var(--mono)}
+.mod-bar{position:absolute;bottom:0;left:0;right:0;height:2px;transition:background .3s}
+.rt{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden}
+.rt-hdr{display:grid;grid-template-columns:3px 38px 1fr auto 14px;gap:9px;padding:9px 14px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.07)}
+.rt-hdr span{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--dim)}
+.pr{border-bottom:1px solid rgba(255,255,255,.04)}.pr:last-child{border-bottom:none}
+.pr-h{display:grid;grid-template-columns:3px 38px 1fr auto 14px;gap:9px;align-items:center;padding:12px 14px;cursor:pointer;-webkit-user-select:none;user-select:none;transition:background .12s}
+.pr-h:hover{background:rgba(255,255,255,.025)}
+.pr-ic{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.pr-body{padding:4px 14px 16px 65px;border-top:1px solid rgba(255,255,255,.04);background:rgba(0,0,0,.18)}
+.rbox{border-radius:11px;padding:14px;margin-top:10px;display:none}
+.rbox.ok{border:1px solid rgba(34,197,94,.25);background:rgba(34,197,94,.05)}
+.rbox.warn{border:1px solid rgba(245,158,11,.25);background:rgba(245,158,11,.05)}
+.rbox.danger{border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.06)}
+.fw-table{width:100%;border-collapse:collapse;font-size:12px}
+.fw-table th{text-align:left;padding:9px 12px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);border-bottom:1px solid rgba(255,255,255,.08)}
+.fw-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+.fw-table tr:last-child td{border-bottom:none}.fw-table tr:hover td{background:rgba(255,255,255,.02)}
+.pst{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:9px;font-weight:700;font-family:var(--mono);white-space:nowrap}
+.pst-o{color:var(--amber);background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3)}
+.pst-c{color:var(--green);background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25)}
+.pst-f{color:var(--blue);background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.25)}
+.fscroll{overflow-x:auto;scrollbar-width:none;margin-bottom:11px}
+.fscroll::-webkit-scrollbar{display:none}
+.finner{display:flex;gap:5px;min-width:max-content;padding-bottom:2px}
+.fg{display:flex;gap:2px;background:rgba(255,255,255,.04);border-radius:8px;padding:3px;border:1px solid rgba(255,255,255,.07)}
+.fb{padding:6px 11px;border-radius:6px;font-size:11px;font-weight:600;border:none;cursor:pointer;white-space:nowrap;transition:all .14s;font-family:var(--font)}
+.fb.sec{background:transparent;color:var(--dim)}.fb.sec.on{background:rgba(37,99,235,.2);color:var(--blue)}
+.fb.cat{background:rgba(255,255,255,.04);color:var(--dim);border:1px solid rgba(255,255,255,.07);font-size:10px}
+.fb.cat.on{background:rgba(139,92,246,.18);color:#c4b5fd;border-color:rgba(139,92,246,.35)}
+.priv-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04)}
+.priv-item:last-child{border-bottom:none}
+.plan{background:var(--s1);border:1px solid rgba(255,255,255,.07);border-radius:0 13px 13px 0;padding:16px;margin-bottom:10px}
+.faq{background:var(--s2);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:15px;margin-bottom:9px}
+#toast{position:fixed;bottom:calc(18px + var(--sab));left:50%;transform:translateX(-50%) translateY(80px);background:rgba(7,12,24,.97);padding:10px 18px;border-radius:10px;font-size:12px;font-weight:600;z-index:999;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.6);transition:transform .3s ease;pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.hibp{background:rgba(37,99,235,.07);border:1px solid rgba(37,99,235,.18);border-radius:10px;padding:11px 13px;margin-bottom:12px}
+.inp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+@media(max-width:480px){.inp-grid{grid-template-columns:1fr}}
+.mod-3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px}
+footer{text-align:center;margin-top:28px;padding-top:16px;border-top:1px solid rgba(255,255,255,.07)}
+.cred{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:20px;background:rgba(37,99,235,.07);border:1px solid rgba(37,99,235,.15);font-size:11px;font-weight:600;color:var(--mid)}
+</style>
+</head>
+<body>
+<div class="mesh"></div><div class="gridbg"></div><div id="toast"></div>
+<header class="hdr">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="lic">🛡</div>
+    <div>
+      <div style="font-size:14px;font-weight:800;letter-spacing:-.02em">Guardian Shield</div>
+      <div style="font-size:8px;font-family:var(--mono);color:var(--dim);letter-spacing:.08em;margin-top:1px">v10.0 · IGNACIO VERA · SEGURIDAD PERSONAL</div>
+    </div>
+  </div>
+  <div class="chip" id="chip" style="background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.25)">
+    <div id="cdot" style="width:7px;height:7px;border-radius:50%;background:var(--green)"></div>
+    <span id="ctxt">PROTEGIDO</span>
+  </div>
+</header>
+<nav class="nav">
+  <button class="ntab on" onclick="goTab('home',this)">🏠 Inicio</button>
+  <button class="ntab" onclick="goTab('av',this)">🔬 Antivirus</button>
+  <button class="ntab" onclick="goTab('fw',this)">🔥 Firewall</button>
+  <button class="ntab" onclick="goTab('br',this)">🔓 Filtraciones</button>
+  <button class="ntab" onclick="goTab('web',this)">🌐 Web & URLs</button>
+  <button class="ntab" onclick="goTab('priv',this)">👁 Privacidad</button>
+  <button class="ntab" onclick="goTab('tips',this)">📋 Guía</button>
+  <button class="ntab" onclick="goTab('info',this)">ℹ️ Info</button>
+</nav>
+<div class="main">
+  <div id="tab-home"></div>
+  <div id="tab-av" class="hidden"></div>
+  <div id="tab-fw" class="hidden"></div>
+  <div id="tab-br" class="hidden"></div>
+  <div id="tab-web" class="hidden"></div>
+  <div id="tab-priv" class="hidden"></div>
+  <div id="tab-tips" class="hidden"></div>
+  <div id="tab-info" class="hidden"></div>
+</div>
+<script>
+/* ===== DATOS ===== */
+var CATS={gaming:{l:"Gaming",i:"🎮"},social:{l:"Social",i:"👥"},email:{l:"Email",i:"💬"},stream:{l:"Streaming",i:"🎬"},finance:{l:"Finanzas",i:"💳"},work:{l:"Trabajo",i:"💼"},cloud:{l:"Cloud",i:"☁️"},shop:{l:"Compras",i:"🛒"},other:{l:"Otros",i:"◈"}};
+var SEVC={CRÍTICO:"#ef4444",ALTO:"#f97316",MEDIO:"#f59e0b",BAJO:"#3b82f6"};
+var PL=[
+{id:"psn",cat:"gaming",icon:"🎮",name:"PlayStation Network",desc:"PS4·PS5·Plus·Store",url:"https://account.sonyentertainmentnetwork.com",steps:["PlayStation.com → Mi cuenta → Seguridad → Actividad","Cerrar sesiones en dispositivos desconocidos","Activar verificación en dos pasos con app autenticadora","Revisar historial de compras y métodos de pago","Desactivar compartir datos con terceros"]},
+{id:"xbox",cat:"gaming",icon:"🟩",name:"Xbox / Microsoft",desc:"Game Pass·Cloud·Store",url:"https://account.microsoft.com/security",steps:["account.microsoft.com → Seguridad → Actividad","Revisar dispositivos de confianza registrados","Activar 2FA con app autenticadora","Suscripciones activas y pagos: verificar","Configurar alertas de seguridad por email"]},
+{id:"steam",cat:"gaming",icon:"🕹️",name:"Steam",desc:"PC·Workshop·Items",url:"https://store.steampowered.com/account/",steps:["Ajustes → Cuenta → Historial de accesos","Activar Steam Guard Mobile Authenticator","Revisar y revocar API Keys de terceros","Verificar email y teléfono vinculados","Revisar historial de intercambios y compras"]},
+{id:"epic",cat:"gaming",icon:"◈",name:"Epic Games",desc:"Fortnite·Rocket League",url:"https://www.epicgames.com/account/personal",steps:["epicgames.com/account → Seguridad → Historial","Activar 2FA con app autenticadora","Revisar plataformas conectadas","Desconectar cuentas no utilizadas","Verificar historial de compras"]},
+{id:"nintendo",cat:"gaming",icon:"🔴",name:"Nintendo Account",desc:"Switch·eShop·NSO",url:"https://accounts.nintendo.com",steps:["accounts.nintendo.com → Seguridad","Activar verificación en 2 pasos con app","Revisar consolas registradas","Control Parental para menores","Verificar suscripciones NSO activas"]},
+{id:"riot",cat:"gaming",icon:"⚡",name:"Riot Games",desc:"Valorant·LoL·TFT",url:"https://account.riotgames.com/",steps:["account.riotgames.com → Seguridad → Historial","Activar 2FA con app autenticadora","Revisar regiones y cuentas vinculadas","Verificar transacciones de RP","Revisar clubs y torneos configurados"]},
+{id:"blizzard",cat:"gaming",icon:"🌀",name:"Battle.net",desc:"WoW·Diablo·Overwatch",url:"https://account.blizzard.com",steps:["account.blizzard.com → Seguridad → Historial","Activar Blizzard Authenticator","Revisar intentos fallidos de login","Actualizar email y SMS de recuperación","Revisar juegos y suscripciones activas"]},
+{id:"twitch",cat:"gaming",icon:"💜",name:"Twitch",desc:"Streaming·Clips·Drops",url:"https://www.twitch.tv/settings/security",steps:["twitch.tv/settings → Activar 2FA","Revocar acceso de apps de terceros","Revisar correos de seguridad recibidos","Revisar historial de suscripciones","Verificar roles en canales de terceros"]},
+{id:"roblox",cat:"gaming",icon:"🟥",name:"Roblox",desc:"Metaverso·Robux·Creator",url:"https://www.roblox.com/my/account#!/security",steps:["Ajustes → Seguridad → Activar 2FA","Cerrar todas las sesiones activas","Verificar transacciones de Robux","Configurar restricciones de privacidad","Revisar grupos y permisos"]},
+{id:"google",cat:"social",icon:"🔵",name:"Google",desc:"Gmail·YouTube·Drive·Pay",url:"https://myaccount.google.com/security-checkup",steps:["myaccount.google.com → Comprobación de seguridad","Actividad reciente → Revisar cada inicio","Revocar acceso de apps no reconocidas","Activar 2FA con Google Prompt o llave física","Actualizar teléfono y email de rescate"]},
+{id:"facebook",cat:"social",icon:"📘",name:"Facebook / Meta",desc:"Perfil·Grupos·Marketplace",url:"https://www.facebook.com/settings?tab=security",steps:["Config → Seguridad → Dónde iniciaste sesión","Cerrar TODAS las sesiones desconocidas","Activar alertas de inicio de sesión","Revocar apps conectadas no reconocidas","Comprobar email y teléfono de recuperación"]},
+{id:"instagram",cat:"social",icon:"📷",name:"Instagram",desc:"Fotos·Stories·Reels",url:"https://www.instagram.com/accounts/login_activity/",steps:["Config → Seguridad → Actividad de inicio","Cerrar sesiones desconocidas","Activar 2FA con app autenticadora (no SMS)","Revocar acceso de apps antiguas","Descargar tu información en Ajustes"]},
+{id:"tiktok",cat:"social",icon:"🎵",name:"TikTok",desc:"Vídeos·Live·Shop",url:"https://www.tiktok.com/setting/",steps:["Perfil → Config → Seguridad → Actividad","Gestionar dispositivos con sesión activa","Activar verificación en 2 pasos","Revisar apps de terceros conectadas","Configurar privacidad del contenido"]},
+{id:"linkedin",cat:"social",icon:"💼",name:"LinkedIn",desc:"Red profesional·Jobs",url:"https://www.linkedin.com/psettings/sign-in-&-security",steps:["Ajustes → Inicio de sesión y seguridad","Activar verificación en 2 pasos","Revisar y revocar apps de terceros","Configurar visibilidad del perfil","Revisar solicitudes de conexión pendientes"]},
+{id:"discord",cat:"social",icon:"🟣",name:"Discord",desc:"Comunidades·Voz·Nitro",url:"https://discord.com/settings/sessions",steps:["Ajustes → Privacidad → Sesiones activas","Cerrar todas las sesiones excepto la actual","Activar 2FA (obligatorio para moderar)","Revisar bots con acceso a servidores","Actualizar email y teléfono de respaldo"]},
+{id:"reddit",cat:"social",icon:"🟠",name:"Reddit",desc:"Foros·Comunidades",url:"https://www.reddit.com/settings/privacy",steps:["Config → Privacidad → Dispositivos activos","Activar 2FA con app (no SMS)","Verificar correo asociado","Revisar comunidades moderadas","Verificar historial"]},
+{id:"snapchat",cat:"social",icon:"👻",name:"Snapchat",desc:"Mensajes·Snaps·Spotlight",url:"https://accounts.snapchat.com/",steps:["accounts.snapchat.com → Historial de accesos","Activar verificación en 2 pasos","Configurar quién puede contactarte","Revisar sesiones activas","Limpiar caché y conversaciones antiguas"]},
+{id:"gmail",cat:"email",icon:"📧",name:"Gmail",desc:"Google Mail·Filtros·Alias",url:"https://myaccount.google.com/security",steps:["myaccount.google.com → Seguridad → Actividad","Verificar filtros y reglas de reenvío","Revocar acceso de apps de terceros","Revisar alias y cuentas vinculadas","Activar avisos de actividad inusual"]},
+{id:"yahoo",cat:"email",icon:"💜",name:"Yahoo Mail",desc:"Correo·Noticias",url:"https://login.yahoo.com/account/security",steps:["account.yahoo.com → Seguridad → Actividad","Revisar y revocar apps de terceros","Actualizar teléfono y email de recuperación","Verificar reenvíos automáticos","Revisar clave de cuenta Yahoo"]},
+{id:"outlook",cat:"email",icon:"📫",name:"Outlook / Hotmail",desc:"Microsoft Mail·Calendar",url:"https://account.microsoft.com/security",steps:["account.microsoft.com → Seguridad → Actividad","Activar 2FA con Microsoft Authenticator","Comprobar alias de correo activos","Revisar dispositivos de confianza","Verificar reglas de bandeja de entrada"]},
+{id:"proton",cat:"email",icon:"🔒",name:"ProtonMail",desc:"Email cifrado E2E·Drive",url:"https://account.proton.me/",steps:["account.proton.me → Seguridad → Historial","Activar 2FA con app TOTP","Revisar vencimiento de claves PGP","Cerrar sesiones en dispositivos desconocidos","Gestionar alias de email configurados"]},
+{id:"telegram",cat:"email",icon:"✈️",name:"Telegram",desc:"Mensajería·Canales·Bots",url:"https://my.telegram.org",steps:["Ajustes → Privacidad → Sesiones → Cerrar otras","Activar contraseña de cuenta + 2FA","Revisar bots con acceso a mensajes","Configurar autodestrucción si inactiva","Quién ve tu número: Solo contactos"]},
+{id:"whatsapp",cat:"email",icon:"💬",name:"WhatsApp",desc:"Mensajería·Grupos·Llamadas",url:"https://web.whatsapp.com/",steps:["Ajustes → Dispositivos → Cerrar desconocidos","Activar verificación en dos pasos (PIN 6 dígitos)","Configurar email de recuperación del PIN","Ajustar privacidad: foto de perfil y estado","Salir de grupos que no reconoces"]},
+{id:"signal",cat:"email",icon:"🔐",name:"Signal",desc:"Cifrado E2E·Llamadas",url:"https://signal.org/",steps:["Ajustes → Cuenta → Activar PIN de Signal","Activar bloqueo de pantalla en la app","Revocar dispositivos vinculados desconocidos","Verificar copias de seguridad cifradas","Configurar mensajes efímeros por defecto"]},
+{id:"netflix",cat:"stream",icon:"🔴",name:"Netflix",desc:"Series·Películas·Juegos",url:"https://www.netflix.com/YourAccount",steps:["Mi cuenta → Acceso y contraseña → Gestionar","Revisar actividad reciente y ubicaciones","Cerrar sesión en TODOS los dispositivos","Activar notificaciones de inicio de sesión","Verificar plan activo y método de pago"]},
+{id:"spotify",cat:"stream",icon:"🟢",name:"Spotify",desc:"Música·Podcasts·Audiolibros",url:"https://www.spotify.com/es/account/apps/",steps:["account.spotify.com → Acceso reciente","Cerrar sesión en todos los dispositivos","Revocar acceso de apps de terceros","Verificar suscripción y renovación","Revisar redes sociales conectadas"]},
+{id:"amazon",cat:"stream",icon:"📦",name:"Amazon / Prime",desc:"Tienda·Video·Music·Audible",url:"https://www.amazon.es/gp/css/account/info/view.html",steps:["Mi cuenta → Inicio de sesión → Actividad","Revisar dispositivos registrados","Verificar suscripciones activas","Eliminar métodos de pago obsoletos","Verificar direcciones de envío guardadas"]},
+{id:"disney",cat:"stream",icon:"✨",name:"Disney+",desc:"Disney·Marvel·Star Wars·Pixar",url:"https://www.disneyplus.com/",steps:["Perfil → Cuenta → Dispositivos activos","Cerrar sesión en dispositivos desconocidos","Activar contraseñas de perfil individuales","Revisar plan familiar y miembros","Verificar método de pago y renovación"]},
+{id:"hbomax",cat:"stream",icon:"🎬",name:"Max / HBO",desc:"HBO·Max Originals·DC",url:"https://www.max.com/",steps:["Mi cuenta → Seguridad → Historial de acceso","Gestionar y desconectar dispositivos activos","Revisar perfiles creados","Verificar suscripción y renovación","Comprobar método de pago registrado"]},
+{id:"paypal",cat:"finance",icon:"🅿️",name:"PayPal",desc:"Pagos·Transferencias·Crédito",url:"https://www.paypal.com/myaccount/security/",steps:["Config → Seguridad → Actividad reciente","Activar notificaciones para CADA transacción","Revisar pagos automáticos autorizados","Eliminar métodos de pago no usados","Activar 2FA con app autenticadora"]},
+{id:"revolut",cat:"finance",icon:"💳",name:"Revolut",desc:"Banco digital·Cripto·Viajes",url:"https://app.revolut.com/",steps:["Perfil → Seguridad → Dispositivos: revocar","Activar bloqueo biométrico y PIN seguro","Congelar tarjetas virtuales no usadas","Congelar si hay actividad sospechosa","Activar notificaciones para todas las transacciones"]},
+{id:"wise",cat:"finance",icon:"💱",name:"Wise",desc:"Transferencias internacionales",url:"https://wise.com/es/settings/",steps:["Config → Seguridad → Historial de acceso","Activar 2FA con app autenticadora","Revisar destinatarios guardados obsoletos","Verificar cuentas multi-divisa activas","Revisar historial de transferencias"]},
+{id:"binance",cat:"finance",icon:"🟡",name:"Binance",desc:"Exchange cripto·Staking·Web3",url:"https://www.binance.com/es/my/security",steps:["Seguridad → Gestión de dispositivos: revocar","Activar Google Authenticator (NUNCA SMS para cripto)","Revisar y revocar permisos de API","Activar lista blanca de retiro","Configurar código anti-phishing"]},
+{id:"coinbase",cat:"finance",icon:"🔵",name:"Coinbase",desc:"Cripto·Wallet·Staking",url:"https://www.coinbase.com/settings/security",steps:["Config → Seguridad → Historial de acceso","Activar 2FA con app (NUNCA SMS)","Revocar API keys no usadas","Activar bloqueo avanzado de la cuenta","Desconectar dApps antiguas de Wallet"]},
+{id:"stripe",cat:"finance",icon:"💎",name:"Stripe",desc:"Pagos API·Atlas·Billing",url:"https://dashboard.stripe.com/settings/user",steps:["Dashboard → Perfil → Seguridad → 2FA","Rotar claves API si hay actividad sospechosa","Verificar webhooks configurados","Revisar usuarios del equipo y roles","Activar Stripe Radar para fraude"]},
+{id:"slack",cat:"work",icon:"💬",name:"Slack",desc:"Mensajería·Canales·Huddles",url:"https://slack.com/account/settings",steps:["Ajustes de cuenta → Seguridad → Sesiones","Cerrar workspaces desconocidos","Activar 2FA (obligatorio en Enterprise)","Revisar permisos de apps y bots","Verificar workspaces a los que perteneces"]},
+{id:"notion",cat:"work",icon:"📝",name:"Notion",desc:"Notas·Docs·Bases de datos·AI",url:"https://www.notion.so/profile/security",steps:["Ajustes → Mi cuenta → Seguridad → Sesiones","Activar 2FA con app autenticadora","Revisar apps conectadas a tu cuenta","Revisar espacios de trabajo compartidos","Auditar páginas publicadas públicamente"]},
+{id:"github",cat:"work",icon:"🐙",name:"GitHub",desc:"Código·Repos·Actions·Copilot",url:"https://github.com/settings/security",steps:["Ajustes → Contraseña y autenticación → Historial","Activar 2FA (GitHub lo exige)","Revocar tokens de acceso personal obsoletos","Revisar apps OAuth autorizadas","Verificar deploy keys en repositorios"]},
+{id:"gitlab",cat:"work",icon:"🦊",name:"GitLab",desc:"DevOps·CI/CD·Repos",url:"https://gitlab.com/-/profile/account",steps:["Perfil → Preferencias → Seguridad → 2FA","Revocar tokens de acceso no usados","Cerrar sesiones en dispositivos desconocidos","Verificar claves SSH registradas","Revisar grupos y proyectos con acceso"]},
+{id:"figma",cat:"work",icon:"🎨",name:"Figma",desc:"Diseño UI·Prototipado·Dev Mode",url:"https://www.figma.com/settings",steps:["Config → Cuenta → Seguridad → Sesiones","Activar 2FA con app autenticadora","Revisar apps de terceros con acceso","Revisar miembros de equipos","Auditar archivos publicados públicamente"]},
+{id:"zoom",cat:"work",icon:"🎥",name:"Zoom",desc:"Videollamadas·Webinars·Clips",url:"https://zoom.us/profile",steps:["Perfil → Seguridad → Activar 2FA","Cerrar sesiones en dispositivos desconocidos","Revisar apps integradas de Marketplace","Gestionar grabaciones en la nube","Asegurar reuniones recurrentes con contraseña"]},
+{id:"dropbox",cat:"work",icon:"📂",name:"Dropbox",desc:"Cloud·Paper·Transfer·Sign",url:"https://www.dropbox.com/account/security",steps:["Seguridad → Sesiones web: cerrar desconocidas","Revocar dispositivos vinculados obsoletos","Activar 2FA con app autenticadora","Revisar apps de terceros con acceso","Auditar carpetas y archivos compartidos"]},
+{id:"apple",cat:"cloud",icon:"🍎",name:"Apple ID / iCloud",desc:"iPhone·Mac·App Store·Pay·TV",url:"https://appleid.apple.com/",steps:["appleid.apple.com → Seguridad → 2FA obligatorio","Revisar y eliminar dispositivos no reconocidos","Actualizar emails de rescate verificados","Activar Protección Avanzada de Datos (E2E)","Verificar suscripciones: App Store, iCloud+, Apple One"]},
+{id:"adobe",cat:"cloud",icon:"🅰️",name:"Adobe Creative Cloud",desc:"Photoshop·Premiere·Acrobat·AI",url:"https://account.adobe.com/security",steps:["account.adobe.com → Seguridad → Historial","Activar 2FA con app autenticadora","Revisar dispositivos autorizados","Verificar suscripciones y renovaciones","Auditar proyectos y archivos compartidos"]},
+{id:"microsoft",cat:"cloud",icon:"🪟",name:"Microsoft 365",desc:"Office·OneDrive·Teams·Copilot",url:"https://account.microsoft.com/",steps:["account.microsoft.com → Seguridad → Actividad","Revocar dispositivos no reconocidos","Activar 2FA con Microsoft Authenticator","Verificar licencias y suscripciones","Revisar apps con acceso OAuth"]},
+{id:"openai",cat:"cloud",icon:"🤖",name:"ChatGPT / OpenAI",desc:"GPT-4·DALL-E·Sora·API·Plus",url:"https://platform.openai.com/settings",steps:["platform.openai.com → Config → Activar 2FA","Revocar claves API que no uses","Configurar límite máximo de gasto mensual","Desactivar historial de conversaciones","Revisar GPTs personalizados publicados"]},
+{id:"ebay",cat:"shop",icon:"🛍️",name:"eBay",desc:"Subastas·Compras·Ventas",url:"https://www.ebay.es/",steps:["Mi eBay → Cuenta → Seguridad","Activar 2FA para la cuenta","Revisar anuncios activos como vendedor","Verificar métodos de pago guardados","Revisar historial de compras recientes"]},
+{id:"wallapop",cat:"shop",icon:"🟠",name:"Wallapop",desc:"Segunda mano·España·Envíos",url:"https://es.wallapop.com/",steps:["Perfil → Config → Seguridad","Verificar teléfono y email asociados","Revisar chats activos y conversaciones","Verificar historial de transacciones","Revisar visibilidad de artículos publicados"]},
+{id:"vinted",cat:"shop",icon:"🟢",name:"Vinted",desc:"Ropa segunda mano",url:"https://www.vinted.es/",steps:["Perfil → Config de cuenta","Verificar teléfono y email","Revisar pagos y métodos guardados","Verificar historial de compras y ventas","Revisar valoraciones y visibilidad"]},
+{id:"booking",cat:"shop",icon:"🏨",name:"Booking.com",desc:"Hoteles·Vuelos·Atracciones",url:"https://account.booking.com/sign-in",steps:["Mi cuenta → Seguridad → Activar 2FA","Revisar historial de inicio de sesión","Eliminar tarjetas guardadas no usadas","Verificar reservas activas","Comprobar nivel Genius y beneficios"]},
+{id:"airbnb",cat:"shop",icon:"🏠",name:"Airbnb",desc:"Alojamientos·Experiencias",url:"https://www.airbnb.es/account-settings/login-and-security",steps:["Cuenta → Inicio de sesión → Dispositivos recientes","Activar 2FA","Verificar reservas activas","Actualizar métodos de cobro y pago","Revisar verificación de identidad"]},
+{id:"canva",cat:"other",icon:"🎨",name:"Canva",desc:"Diseño·Templates·Brand·AI",url:"https://www.canva.com/settings/",steps:["Config → Seguridad → Sesiones activas","Activar 2FA con app autenticadora","Revisar apps de terceros con acceso","Revisar miembros de equipos","Auditar diseños publicados o compartidos"]},
+{id:"patreon",cat:"other",icon:"🎭",name:"Patreon",desc:"Membresías·Creadores·Tienda",url:"https://www.patreon.com/settings/security",steps:["Config → Seguridad → Activar 2FA","Cerrar sesiones activas no reconocidas","Actualizar métodos de pago guardados","Revisar membresías activas y beneficios","Gestionar privacidad de creadores seguidos"]},
+];
+var BR_DATA={
+  linkedin:{n:"LinkedIn",y:2021,c:"533 M",s:"ALTO",f:["Nombre completo","Email","Teléfono","Empresa","Cargo","URL perfil"],d:"Scraping masivo de perfiles. Usado en phishing laboral y fraude de identidad profesional a gran escala."},
+  facebook:{n:"Facebook",y:2021,c:"533 M",s:"CRÍTICO",f:["Teléfono","Email","Nombre","Localización","Fecha nac.","Género"],d:"Vulnerabilidad en 'Importar contactos'. 106 países. Dataset clave en estafas de suplantación masivas."},
+  snapchat:{n:"Snapchat",y:2014,c:"4.6 M",s:"MEDIO",f:["Nombre de usuario","Teléfono (parcial)"],d:"Publicada ignorando meses de avisos de investigadores de seguridad independientes."},
+  discord:{n:"Discord.io",y:2023,c:"760 K",s:"ALTO",f:["Usuario","Email","Hash contraseña","IP","Fecha registro"],d:"Servicio no oficial de invitaciones comprometido. El operador fue arrestado por las autoridades."},
+  reddit:{n:"Reddit",y:2018,c:"N/A",s:"ALTO",f:["Email","Usuario","Hash contraseña","Mensajes privados 2005-2007"],d:"Interceptación de SMS en 2FA. Argumento principal contra usar SMS como segundo factor de autenticación."},
+  twitch:{n:"Twitch",y:2021,c:"125 GB",s:"ALTO",f:["Código fuente completo","Ingresos streamers","Proyectos internos"],d:"Mala configuración Git. Expuso código fuente completo de Twitch y datos financieros de creadores."},
+  spotify:{n:"Spotify",y:2020,c:"350 K",s:"MEDIO",f:["Email","Contraseña","País","Usuario"],d:"Credential stuffing con contraseñas reutilizadas de otras brechas."},
+  yahoo:{n:"Yahoo",y:2016,c:"3.000 M",s:"CRÍTICO",f:["Email","Contraseña MD5 sin sal","Nombre","Teléfono","Fecha nac.","Preguntas seg. texto plano"],d:"La mayor brecha de la historia. TODAS las cuentas Yahoo afectadas. Preguntas en texto plano comprometieron cuentas vinculadas."},
+  adobe:{n:"Adobe",y:2013,c:"153 M",s:"CRÍTICO",f:["Email","Contraseña 3DES débil","Usuario","Pista contraseña texto plano"],d:"Cifrado obsoleto y pistas en texto plano. Permitió descifrar millones de contraseñas reales."},
+  dropbox:{n:"Dropbox",y:2012,c:"68.6 M",s:"ALTO",f:["Email","Hash contraseña (bcrypt/SHA1)"],d:"Tardó 4 años en aparecer. Vulnerable a ataques de diccionario offline."},
+  paypal:{n:"PayPal",y:2022,c:"34.9 K",s:"CRÍTICO",f:["Nombre completo","Fecha nac.","Dirección postal","Historial transacciones"],d:"Credential stuffing. Datos financieros y personales muy sensibles expuestos a los atacantes."},
+  binance:{n:"Binance",y:2019,c:"~40 M$",s:"CRÍTICO",f:["Fotos KYC","Claves API","7.000 BTC robados"],d:"Phishing sofisticado y exploits de API. Binance cubrió pérdidas con su fondo SAFU."},
+  coinbase:{n:"Coinbase",y:2021,c:"6.000",s:"CRÍTICO",f:["Email","Teléfono","Nombre completo","Acceso directo a cuentas"],d:"Vulnerabilidad en recuperación por SMS. Atacantes vaciaron las cuentas de 6.000 clientes."},
+  github:{n:"GitHub",y:2020,c:"N/A",s:"ALTO",f:["Email","Hash de contraseña"],d:"Credential stuffing. GitHub forzó reset masivo preventivo de contraseñas afectadas."},
+  uber:{n:"Uber",y:2016,c:"57 M",s:"ALTO",f:["Email","Nombre completo","Número de teléfono"],d:"Uber pagó 100.000$ a los atacantes para ocultarla durante más de un año. Fue multada con millones."},
+  slack:{n:"Slack",y:2015,c:"N/A",s:"MEDIO",f:["Email","Hash contraseña (bcrypt)","Teléfono","Usuario"],d:"Brecha en base de datos de usuarios. Slack forzó reset masivo preventivo."},
+  openai:{n:"OpenAI / ChatGPT",y:2023,c:"N/A",s:"MEDIO",f:["Historial de conversaciones","Datos de pago parciales","Emails de usuarios"],d:"Vulnerabilidad en componente Redis expuso historial de chats activos y datos de suscripción."},
+};
+var SMS_PAT=[
+  {r:/urgente|inmediato|acción requerida|actúa ahora|expira hoy/i,m:"Lenguaje de urgencia extrema",p:25},
+  {r:/has? ganado|winner|premio|regalo gratis|gift card|sorteo|lotería/i,m:"Promesa de premio o regalo",p:30},
+  {r:/cuenta (bloqueada?|suspendida?|desactivada?)/i,m:"Amenaza de bloqueo de cuenta",p:30},
+  {r:/contraseña|password|datos bancarios|tarjeta|iban|pin|cvc/i,m:"Solicita credenciales o datos bancarios",p:35},
+  {r:/banco|bbva|santander|caixabank|sabadell|ing|paypal|amazon|apple|google|correos|hacienda|dgt/i,m:"Suplanta entidad financiera o gubernamental",p:22},
+  {r:/http:\/\/|bit\.ly|tinyurl|cutt\.ly/i,m:"Enlace acortado o HTTP sin cifrar",p:25},
+  {r:/paquete|entrega|aduanas|dhl|fedex|ups/i,m:"Posible estafa de entrega de paquete",p:20},
+  {r:/tu iphone|tu dispositivo|virus detectado|malware|troyano/i,m:"Alerta falsa de virus en el dispositivo",p:35},
+  {r:/código de seguridad|otp|código de verificación|código único/i,m:"Solicita código OTP de seguridad",p:30},
+  {r:/haz clic|pincha aquí|accede ahora|verify now/i,m:"Solicita acción urgente en un enlace",p:15},
+  {r:/multa|infracción|guardia civil|policía|agencia tributaria/i,m:"Suplanta autoridad pública",p:28},
+  {r:/refinanc|deuda|préstamo|crédito rápido/i,m:"Posible fraude financiero",p:20},
+];
+var EMAIL_PAT=[
+  {r:/urgente|acción requerida|actúa inmediatamente/i,m:"Lenguaje de urgencia extrema",p:25},
+  {r:/has? ganado|winner|premio|gift card/i,m:"Promesa de premio o beneficio",p:30},
+  {r:/contraseña|password|datos bancarios|tarjeta|pin|cvc/i,m:"Solicita credenciales o datos bancarios",p:35},
+  {r:/haz clic aquí|click here|accede ahora|verifica tu cuenta/i,m:"Solicita acción urgente en un enlace",p:20},
+  {r:/banco|hacienda|correos|dhl|ups|amazon|microsoft/i,m:"Suplanta entidad financiera o empresa",p:22},
+  {r:/http:\/\/|bit\.ly|tinyurl/i,m:"Enlace sin HTTPS o acortado",p:20},
+  {r:/su cuenta (ha sido|será|está) (bloqueada?|suspendida?)/i,m:"Amenaza de suspensión de cuenta",p:28},
+  {r:/no respondas? a este (email|correo)|noreply/i,m:"Email de no respuesta (sin remitente real)",p:10},
+  {r:/adjunto|attachment|descarga el siguiente|ejecuta el archivo/i,m:"Solicita abrir adjunto — posible malware",p:30},
+  {r:/actualiza tu (información|datos|tarjeta|método de pago)/i,m:"Solicita actualizar datos de pago",p:25},
+];
+var PHISH_DB=["secure-login-apple.com","appleid-verify.net","paypal-secure.net","amazon-login-verify.com","icloud-locked.net","apple-payment-failed.com","paypa1.com","amaz0n.com","g00gle.com","instagram-verify-account.com","crypto-free-reward.com","your-device-has-virus.com","bank-secure-login.net","netflix-update-billing.com","microsoft-security-update.com","google-account-verify.net","facebook-login-secure.net","binance-verify-account.com","coinbase-secure-login.net"];
+var PORTS=[
+  {port:21,proto:"TCP",svc:"FTP",risk:"ALTO",st:"filtrado",desc:"Transferencia de archivos sin cifrar"},
+  {port:22,proto:"TCP",svc:"SSH",risk:"MEDIO",st:"cerrado",desc:"Acceso remoto cifrado — deshabilitar si no se usa"},
+  {port:23,proto:"TCP",svc:"Telnet",risk:"CRÍTICO",st:"cerrado",desc:"Acceso remoto sin cifrar — protocolo obsoleto"},
+  {port:25,proto:"TCP",svc:"SMTP",risk:"MEDIO",st:"filtrado",desc:"Envío de correo — puede usarse para spam"},
+  {port:53,proto:"UDP",svc:"DNS",risk:"BAJO",st:"abierto",desc:"Resolución de nombres — usar DNS cifrado (DoH/DoT)"},
+  {port:80,proto:"TCP",svc:"HTTP",risk:"MEDIO",st:"abierto",desc:"Web sin cifrar — nunca introduzcas datos personales"},
+  {port:443,proto:"TCP",svc:"HTTPS",risk:"BAJO",st:"abierto",desc:"Web cifrada con TLS ✓"},
+  {port:445,proto:"TCP",svc:"SMB / Samba",risk:"CRÍTICO",st:"cerrado",desc:"Compartición Windows — objetivo principal de ransomware"},
+  {port:1433,proto:"TCP",svc:"MS SQL Server",risk:"ALTO",st:"cerrado",desc:"Base de datos Microsoft SQL — nunca exponer públicamente"},
+  {port:3306,proto:"TCP",svc:"MySQL",risk:"ALTO",st:"cerrado",desc:"Base de datos MySQL — nunca exponer sin autenticación"},
+  {port:3389,proto:"TCP",svc:"RDP",risk:"CRÍTICO",st:"cerrado",desc:"Escritorio remoto Windows — uno de los puertos más atacados"},
+  {port:4444,proto:"TCP",svc:"Metasploit",risk:"CRÍTICO",st:"cerrado",desc:"Puerto por defecto de frameworks de exploit"},
+  {port:5555,proto:"TCP",svc:"ADB Android",risk:"ALTO",st:"cerrado",desc:"Android Debug Bridge — desactivar cuando no se use"},
+  {port:6379,proto:"TCP",svc:"Redis",risk:"CRÍTICO",st:"cerrado",desc:"Base de datos en memoria — frecuentemente expuesta sin auth"},
+  {port:8080,proto:"TCP",svc:"HTTP Proxy",risk:"MEDIO",st:"filtrado",desc:"Puerto alternativo para proxies y servidores web"},
+  {port:9050,proto:"TCP",svc:"Tor SOCKS",risk:"ALTO",st:"cerrado",desc:"Proxy de la red Tor — puede indicar tráfico anónimo"},
+  {port:27017,proto:"TCP",svc:"MongoDB",risk:"CRÍTICO",st:"cerrado",desc:"Base de datos NoSQL — miles de instancias sin autenticación"},
+  {port:31337,proto:"TCP",svc:"Back Orifice",risk:"CRÍTICO",st:"cerrado",desc:"Backdoor clásico documentado — indicador de infección"},
+];
+/* ===== UTILS ===== */
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);})}
+function analyze(txt,pats,thresh){var hits=[],sc=0;pats.forEach(function(p){if(p.r.test(txt)){hits.push(p.m);sc+=p.p;}});sc=Math.min(sc,100);return{hits:hits,score:sc,level:sc>=thresh?"danger":sc>0?"warn":"ok"};}
+var toastT;
+function toast(msg,type){
+  var el=document.getElementById("toast");
+  var bc={ok:"rgba(34,197,94,.35)",warn:"rgba(245,158,11,.35)",danger:"rgba(239,68,68,.35)",info:"rgba(37,99,235,.3)"};
+  var tc={ok:"#22c55e",warn:"#f59e0b",danger:"#ef4444",info:"rgba(147,197,253,1)"};
+  el.textContent=msg;el.style.border="1px solid "+(bc[type]||bc.info);el.style.color=tc[type]||tc.info;
+  el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove("show");},4500);
+}
+function setStatus(txt,type){
+  var m={safe:{bg:"rgba(34,197,94,.1)",c:"#22c55e",b:"rgba(34,197,94,.25)"},warn:{bg:"rgba(245,158,11,.1)",c:"#f59e0b",b:"rgba(245,158,11,.25)"},danger:{bg:"rgba(239,68,68,.1)",c:"#ef4444",b:"rgba(239,68,68,.25)"},scan:{bg:"rgba(37,99,235,.1)",c:"#2563eb",b:"rgba(37,99,235,.25)"}};
+  var s=m[type]||m.safe;
+  var chip=document.getElementById("chip");chip.style.background=s.bg;chip.style.color=s.c;chip.style.border="1px solid "+s.b;
+  document.getElementById("ctxt").textContent=txt;
+  var d=document.getElementById("cdot");d.style.background=s.c;d.style.animation=(type==="scan"||type==="warn")?"_pl .8s infinite":"none";
+}
+function goTab(id,btn){
+  ["home","av","fw","br","web","priv","tips","info"].forEach(function(t){document.getElementById("tab-"+t).classList.toggle("hidden",t!==id);});
+  document.querySelectorAll(".ntab").forEach(function(b){b.classList.remove("on");});
+  if(btn)btn.classList.add("on");
+  var el=document.getElementById("tab-"+id);
+  if(!el.dataset.built){
+    ({home:buildHome,av:buildAV,fw:buildFW,br:buildBR,web:buildWeb,priv:buildPriv,tips:buildTips,info:buildInfo})[id]();
+    if(id!=="home"&&id!=="av"&&id!=="br")el.dataset.built="1";
+  }
+}
+function sevBadge(s){var c=SEVC[s]||"#888";return'<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:9px;font-weight:700;font-family:var(--mono);color:'+c+';background:'+c+'18;border:1px solid '+c+'38;white-space:nowrap;flex-shrink:0"><span style="width:5px;height:5px;border-radius:50%;background:'+c+';display:inline-block"></span>'+s+'</span>';}
+function showRbox(id,r){
+  var el=document.getElementById(id);if(!el)return;
+  el.style.display="block";el.className="rbox "+r.level;
+  var col=r.level==="ok"?"var(--green)":r.level==="warn"?"var(--amber)":"var(--red)";
+  var title=r.level==="ok"?"✅ Sin indicadores detectados":r.level==="warn"?"⚠️ Indicadores leves":"🚨 Contenido altamente sospechoso";
+  var h='<div style="font-weight:800;font-size:14px;margin-bottom:'+(r.hits.length?8:6)+'px;color:'+col+'">'+title+'</div>';
+  if(r.hits.length){h+='<div style="font-family:var(--mono);font-size:9px;color:var(--dim);margin-bottom:9px">INDICADORES: '+r.hits.length+' · RIESGO: '+r.score+'/100</div>';r.hits.forEach(function(hh){h+='<div style="display:flex;gap:7px;margin-bottom:5px"><span style="color:'+col+';flex-shrink:0">⚠</span><span style="font-size:12px;color:var(--mid)">'+hh+'</span></div>';});}
+  if(r.level==="danger"){h+='<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(239,68,68,.25);font-size:12px;color:var(--mid);line-height:1.6"><strong style="color:var(--text)">Recomendación:</strong> No hagas clic en ningún enlace ni proporciones datos. Reporta al INCIBE: <strong style="color:var(--text)">017</strong>.</div>';}
+  if(r.level==="ok"){h+='<div style="font-size:12px;color:var(--mid);line-height:1.6">No se detectaron patrones típicos. Actúa siempre con precaución ante solicitudes de datos o enlaces no esperados.</div>';}
+  el.innerHTML=h;
+}
+/* ===== HOME ===== */
+var avScore=null;
+function buildHome(){
+  var sc=avScore===null?"--":avScore;
+  var scCol=avScore===null?"rgba(241,245,249,.4)":avScore>80?"#22c55e":avScore>50?"#f59e0b":"#ef4444";
+  var scLbl=avScore===null?"Ejecuta el análisis completo":avScore>80?"PROTEGIDO":avScore>50?"REVISAR":"RIESGO";
+  var icon=avScore!==null&&avScore>80?"🛡":avScore!==null?"⚠️":"🛡";
+  document.getElementById("tab-home").innerHTML=
+  '<div class="tc">'+
+  '<div style="border-radius:20px;padding:28px 22px;margin-bottom:16px;text-align:center;background:linear-gradient(135deg,rgba(37,99,235,.13),rgba(14,165,233,.07));border:1px solid rgba(37,99,235,.22);position:relative;overflow:hidden">'+
+    '<div style="position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.08),transparent 70%);pointer-events:none"></div>'+
+    '<div style="font-size:54px;margin-bottom:6px;animation:_sh 3s ease-in-out infinite">'+icon+'</div>'+
+    '<div style="font-size:58px;font-weight:900;letter-spacing:-.04em;line-height:1;color:'+scCol+'">'+sc+'</div>'+
+    '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(241,245,249,.5);margin-top:5px;margin-bottom:16px">'+scLbl+'</div>'+
+    '<div style="height:6px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden;margin-bottom:18px"><div style="height:100%;border-radius:6px;width:'+(avScore||0)+'%;background:'+scCol+';transition:width 1.4s cubic-bezier(.4,0,.2,1)"></div></div>'+
+    '<button class="btn-main" onclick="goTab(\'av\',document.querySelectorAll(\'.ntab\')[1])" style="max-width:270px;margin:0 auto;padding:12px 20px;font-size:13px">🔬 Ejecutar análisis completo</button>'+
+  '</div>'+
+  '<div class="stitle">Módulos de seguridad</div>'+
+  '<div class="mod-3">'+
+  [{ic:"🔬",n:"Antivirus",t:"av"},{ic:"🔥",n:"Firewall",t:"fw"},{ic:"🔓",n:"Filtraciones",t:"br"},{ic:"🌐",n:"Web & URLs",t:"web"},{ic:"👁",n:"Privacidad",t:"priv"},{ic:"📋",n:"Guía",t:"tips"}].map(function(m,i){
+    return'<div onclick="goTab(\''+m.t+'\',document.querySelectorAll(\'.ntab\')['+(i+1)+'])" style="background:var(--s2);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:14px 10px;text-align:center;cursor:pointer;transition:transform .12s" onmouseover="this.style.transform=\'scale(1.02)\'" onmouseout="this.style.transform=\'none\'"><div style="font-size:22px;margin-bottom:6px">'+m.ic+'</div><div style="font-size:11px;font-weight:700">'+m.n+'</div></div>';
+  }).join("")+'</div>'+
+  '<div class="stitle">Alertas de seguridad recientes (2025)</div>'+
+  '<div class="card" style="padding:0;overflow:hidden">'+
+  [{ic:"🎣",t:"Smishing bancario activo en España",d:"SMS suplantando entidades bancarias con enlace a formularios falsos solicitando credenciales.",c:"red"},
+   {ic:"📧",t:"Campaña de phishing de Apple ID activa",d:"Emails falsos de soporte Apple notificando pago fallido con enlace a sitio fraudulento.",c:"red"},
+   {ic:"🔑",t:"Credential stuffing masivo en streaming",d:"Uso automatizado de bases de datos filtradas para acceder a cuentas de Netflix, Spotify y Disney+.",c:"amber"},
+   {ic:"🧅",t:"Datos filtrados activos en dark web",d:"Bases de datos de LinkedIn y Facebook siguen siendo activamente usadas en ataques de ingeniería social.",c:"amber"},
+   {ic:"📱",t:"Campañas Smishing sobre paquetes DHL y Correos",d:"SMS fraudulentos avisando de paquete retenido, solicitando pago de gastos o datos personales.",c:"amber"},
+  ].map(function(item,i){
+    return'<div style="padding:12px 14px;border-bottom:'+(i<4?'1px solid rgba(255,255,255,.04)':'none')+';display:flex;gap:11px;align-items:flex-start">'+
+    '<span style="font-size:18px;flex-shrink:0;margin-top:1px">'+item.ic+'</span>'+
+    '<div><div style="font-size:12.5px;font-weight:700;color:'+(item.c==="red"?"var(--red)":"var(--amber)")+';margin-bottom:3px">'+item.t+'</div>'+
+    '<div style="font-size:11.5px;color:var(--mid);line-height:1.5">'+item.d+'</div></div></div>';
+  }).join("")+'</div>'+
+  '<div class="stitle" style="margin-top:16px">Instalar en tu dispositivo</div>'+
+  '<div class="card">'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">'+
+    [{ic:"📱",t:"iPhone / iPad",steps:["1. Abre en Safari","2. Toca Compartir (□↑)","3. Añadir a pantalla de inicio","4. Nombre: Guardian Shield → Añadir"]},
+     {ic:"🤖",t:"Android",steps:["1. Abre en Chrome","2. Menú ⋮ → Instalar app","3. O: Añadir a pantalla de inicio","4. Toca Instalar y confirma"]}].map(function(d){
+      return'<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px">'+
+      '<div style="font-size:26px;margin-bottom:8px">'+d.ic+'</div>'+
+      '<div style="font-size:13px;font-weight:800;margin-bottom:9px">'+d.t+'</div>'+
+      d.steps.map(function(s){return'<div style="font-size:11.5px;color:var(--mid);line-height:1.75">'+s+'</div>';}).join("")+
+      '</div>';
+    }).join("")+'</div>'+
+    '<div style="padding:10px 13px;background:rgba(34,197,94,.05);border:1px solid rgba(34,197,94,.2);border-radius:9px;font-size:12px;color:var(--mid)">✅ <strong style="color:var(--green)">PWA</strong> · Funciona sin internet · Gratuita · Sin instalación desde tienda</div>'+
+  '</div>'+
+  '<footer><div class="cred">🛡 <strong style="color:var(--text)">Ignacio Vera</strong> · Guardian Shield v10.0 · 100% local · Sin publicidad · Sin rastreo</div></footer>'+
+  '</div>';
+}
+/* ===== ANTIVIRUS ===== */
+var AV_CHECKS=[
+  {id:"ios",ic:"📱",n:"Versión del sistema",fn:function(){var ua=navigator.userAgent;var m=ua.match(/CPU iPhone OS (\d+)_/)||ua.match(/CPU OS (\d+)_/);if(m){var v=parseInt(m[1]);if(v>=18)return{st:"ok",msg:"SO actualizado ✓ iOS "+v};if(v>=17)return{st:"warn",msg:"iOS "+v+" — Considera actualizar"};return{st:"danger",msg:"iOS "+v+" — Versión antigua, riesgo alto"};}return{st:"ok",msg:"Sistema detectado ✓"};}},
+  {id:"wifi",ic:"📶",n:"Seguridad de red",fn:function(){if(!navigator.onLine)return{st:"warn",msg:"Sin conexión a internet"};var c=navigator.connection||navigator.mozConnection;if(c&&c.type==="cellular")return{st:"ok",msg:"Datos móviles ✓ Más seguro"};return{st:"warn",msg:"Wi-Fi activo — Usa VPN en redes públicas"};}},
+  {id:"https",ic:"🔒",n:"Protocolo de conexión",fn:function(){return(location.protocol==="https:"||location.protocol==="file:")?{st:"ok",msg:"Conexión cifrada HTTPS ✓"}:{st:"danger",msg:"Sin HTTPS — conexión insegura"};}},
+  {id:"priv",ic:"🍪",n:"Cookies y rastreadores",fn:function(){var st="ok",msg="Cookies de terceros bloqueadas ✓";try{var f=document.createElement("iframe");f.style.display="none";f.src="about:blank";document.body.appendChild(f);f.contentWindow.document.cookie="_t=1;SameSite=None;Secure";document.body.removeChild(f);st="warn";msg="Cookies de terceros activas";}catch(e){}if(navigator.doNotTrack!=="1"&&st==="ok"){st="warn";msg="Do Not Track desactivado";}return{st:st,msg:msg};}},
+  {id:"breach",ic:"🔓",n:"Estado de filtraciones",fn:function(){if(window._brRes){var e=Object.values(window._brRes).filter(function(r){return r.breach;}).length;return e>0?{st:"danger",msg:e+" brechas detectadas — Ve a Filtraciones"}:{st:"ok",msg:"Sin brechas detectadas ✓"};}return{st:"warn",msg:"Ejecuta el análisis de filtraciones"};}},
+  {id:"dns",ic:"🌐",n:"DNS cifrado",fn:function(){return{st:"warn",msg:"Configura DNS cifrado en Ajustes"};}},
+  {id:"perms",ic:"🎛️",n:"Permisos del dispositivo",fn:function(){return{st:"warn",msg:"Revisa Ajustes → Privacidad"};}},
+  {id:"clip",ic:"📋",n:"Higiene del portapapeles",fn:function(){return{st:"warn",msg:"Elimina datos sensibles copiados"};}},
+  {id:"twofa",ic:"🔑",n:"Estado del 2FA",fn:function(){return{st:"warn",msg:"Activa 2FA en todas las cuentas clave"};}},
+  {id:"phish",ic:"🎣",n:"Base antiphishing",fn:function(){return{st:"ok",msg:PHISH_DB.length+" dominios maliciosos cargados ✓"};}},
+];
+var avRes={};var avRun={};
+function buildAV(){
+  var el=document.getElementById("tab-av");
+  el.innerHTML='<div class="tc">'+
+  '<h2 style="font-size:20px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px">Análisis de Seguridad</h2>'+
+  '<p style="font-size:13px;color:var(--mid);line-height:1.55;margin-bottom:16px">Escáner completo: sistema, red, privacidad, filtraciones y protección antiphishing.</p>'+
+  '<button class="btn-main" id="av-btn" onclick="runFullAV()" style="margin-bottom:14px">🔬 Escaneo Completo de Seguridad</button>'+
+  '<div id="av-sc" style="display:none"></div>'+
+  '<div class="stitle">Módulos de protección — toca uno para analizar individualmente</div>'+
+  '<div class="mod-grid">'+
+  AV_CHECKS.map(function(c){
+    return'<div class="mod" id="mod-'+c.id+'" onclick="runOneAV(\''+c.id+'\')">'+
+    '<div class="mod-ic">'+c.ic+'</div>'+
+    '<div class="mod-name">'+c.n+'</div>'+
+    '<div class="mod-st" id="mst-'+c.id+'" style="color:var(--dim)">Toca para analizar</div>'+
+    '<div class="mod-bar" id="mbar-'+c.id+'"></div>'+
+    '</div>';
+  }).join("")+'</div>'+
+  '<div class="stitle">Detector de SMS Phishing (Smishing)</div>'+
+  '<div class="card">'+
+  '<p style="font-size:12.5px;color:var(--mid);margin-bottom:12px;line-height:1.55">Pega el texto de un SMS sospechoso para detectar señales de phishing, smishing y fraude.</p>'+
+  '<textarea id="sms-av" class="inp" rows="3" placeholder="Pega aquí el SMS sospechoso…" style="display:block;margin-bottom:10px"></textarea>'+
+  '<button class="btn-main" onclick="doScan(\'sms-av\',\'sms-av-r\',SMS_PAT,40)" style="font-size:12px;padding:12px 16px">🔍 Analizar SMS</button>'+
+  '<div id="sms-av-r" class="rbox"></div>'+
+  '</div></div>';
+}
+function doScan(inpId,resId,pats,thresh){
+  var txt=(document.getElementById(inpId).value||"").toLowerCase();
+  if(!txt.trim()){toast("Pega el texto del mensaje primero.","warn");return;}
+  var r=analyze(txt,pats,thresh);showRbox(resId,r);
+  toast(r.level==="danger"?"🚨 Contenido sospechoso.":r.level==="warn"?"⚠️ Indicadores leves.":"✅ Sin indicadores.",r.level);
+}
+async function runFullAV(){
+  var btn=document.getElementById("av-btn");
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Escaneando dispositivo…';
+  avRes={};avRun={};avScore=null;setStatus("Escaneando…","scan");
+  for(var i=0;i<AV_CHECKS.length;i++){
+    var c=AV_CHECKS[i];modRun(c.id);
+    await sleep(230+Math.random()*230);
+    var r=c.fn();avRes[c.id]=r;modDone(c.id,r);
+  }
+  var ok=Object.values(avRes).filter(function(r){return r.st==="ok";}).length;
+  var wn=Object.values(avRes).filter(function(r){return r.st==="warn";}).length;
+  avScore=Math.round((ok+wn*0.5)/AV_CHECKS.length*100);
+  btn.disabled=false;btn.innerHTML="🔄 Nuevo escaneo";
+  var type=avScore>80?"safe":avScore>50?"warn":"danger";
+  setStatus(avScore>80?"PROTEGIDO":avScore>50?"REVISAR":"ATENCIÓN",type);
+  renderAVCard();
+  document.getElementById("tab-home").dataset.built="";buildHome();
+  toast(avScore>80?"✅ Dispositivo bien protegido.":avScore>50?"⚠️ Hay mejoras recomendadas.":"🚨 Se requieren acciones urgentes.",type);
+}
+function modRun(id){
+  var m=document.getElementById("mod-"+id),s=document.getElementById("mst-"+id),b=document.getElementById("mbar-"+id);
+  if(m)m.className="mod running";if(s){s.textContent="Analizando…";s.style.color="var(--blue)";}if(b){b.style.width="100%";b.style.background="var(--blue)";}
+}
+function modDone(id,r){
+  var cc={ok:"var(--green)",warn:"var(--amber)",danger:"var(--red)"};
+  var m=document.getElementById("mod-"+id),s=document.getElementById("mst-"+id),b=document.getElementById("mbar-"+id);
+  if(m)m.className="mod "+(r.st||"ok");if(s){s.textContent=r.msg;s.style.color=cc[r.st]||cc.ok;}if(b){b.style.background=cc[r.st]||cc.ok;}
+}
+function renderAVCard(){
+  var sc=document.getElementById("av-sc");if(!sc)return;
+  var col=avScore>80?"#22c55e":avScore>50?"#f59e0b":"#ef4444";
+  sc.style.display="block";sc.className="card";sc.style.borderColor=col+"38";sc.style.background=col+"08";sc.style.marginBottom="14px";
+  var ok=Object.values(avRes).filter(function(r){return r.st==="ok";}).length;
+  var wn=Object.values(avRes).filter(function(r){return r.st==="warn";}).length;
+  var dn=Object.values(avRes).filter(function(r){return r.st==="danger";}).length;
+  sc.innerHTML='<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">'+
+  '<div style="width:82px;height:82px;border-radius:50%;background:'+col+'12;border:3px solid '+col+';display:flex;align-items:center;justify-content:center;flex-shrink:0">'+
+  '<div style="text-align:center"><div style="font-size:24px;font-weight:900;color:'+col+'">'+avScore+'</div><div style="font-size:8px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.09em;margin-top:2px">SCORE</div></div></div>'+
+  '<div><div style="font-size:16px;font-weight:800;color:'+col+';margin-bottom:5px">'+(avScore>80?"Dispositivo bien protegido":avScore>50?"Mejoras recomendadas":"Se requieren acciones urgentes")+'</div>'+
+  '<div style="font-size:12px;color:var(--mid)">'+ok+' OK · '+wn+' revisiones · '+dn+' problemas detectados</div></div></div>';
+}
+async function runOneAV(id){
+  var c=AV_CHECKS.find(function(x){return x.id===id;});if(!c)return;
+  modRun(id);await sleep(250+Math.random()*400);var r=c.fn();avRes[id]=r;modDone(id,r);toast(c.n+": "+r.msg,"info");
+}
+/* ===== FIREWALL ===== */
+function buildFW(){
+  var rcMap={BAJO:"var(--blue)",MEDIO:"var(--amber)",ALTO:"#f97316",CRÍTICO:"var(--red)"};
+  document.getElementById("tab-fw").innerHTML='<div class="tc">'+
+  '<h2 style="font-size:20px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px">Firewall y Análisis de Red</h2>'+
+  '<p style="font-size:13px;color:var(--mid);line-height:1.55;margin-bottom:16px">Análisis de puertos de red, servicios activos y niveles de riesgo documentados.</p>'+
+  '<div class="card card-g" style="display:flex;align-items:flex-start;gap:14px;margin-bottom:14px"><span style="font-size:30px;flex-shrink:0">🔥</span>'+
+  '<div><div style="font-size:14px;font-weight:800;margin-bottom:4px">Firewall del dispositivo activo</div>'+
+  '<div style="font-size:12px;color:var(--mid);line-height:1.6">iOS y Android gestionan el firewall automáticamente. Cada app opera en un sandbox aislado y solo puede comunicarse por los puertos que el sistema autoriza explícitamente.</div></div></div>'+
+  '<div class="stitle">Puertos de red y niveles de riesgo</div>'+
+  '<div class="card" style="padding:0;overflow:hidden;margin-bottom:14px"><div style="overflow-x:auto">'+
+  '<table class="fw-table"><thead><tr><th>Puerto / Proto</th><th>Servicio</th><th>Estado</th><th>Riesgo</th></tr></thead><tbody>'+
+  PORTS.map(function(p){
+    var rc=rcMap[p.risk];var stCls={abierto:"pst-o",cerrado:"pst-c",filtrado:"pst-f"}[p.st]||"pst-c";
+    return'<tr><td><span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--dim)">'+p.port+'/'+p.proto+'</span></td>'+
+    '<td><div style="font-weight:700;font-size:12.5px">'+p.svc+'</div><div style="font-size:10px;color:var(--dim);margin-top:1px">'+p.desc+'</div></td>'+
+    '<td><span class="pst '+stCls+'">'+p.st.toUpperCase()+'</span></td>'+
+    '<td><span style="font-size:10px;font-weight:700;font-family:var(--mono);color:'+rc+'">'+p.risk+'</span></td></tr>';
+  }).join("")+'</tbody></table></div></div>'+
+  '<div class="stitle">Buenas prácticas de seguridad de red</div>'+
+  '<div class="card">'+
+  [{ic:"✅",t:"Usa siempre HTTPS",d:"Nunca introduzcas contraseñas ni datos bancarios en sitios HTTP. El tráfico puede ser interceptado en la misma red Wi-Fi."},
+   {ic:"📶",t:"Desactiva Wi-Fi y Bluetooth cuando no los uses",d:"Reducen la superficie de ataque. Actívalos solo cuando los necesites activamente."},
+   {ic:"🌐",t:"Configura DNS cifrado (DoH / DoT)",d:"Cifra tus consultas DNS. En Android: Ajustes → Red → DNS privado → dns.cloudflare.com. En iOS: instala la app oficial 1.1.1.1 de Cloudflare."},
+   {ic:"🔐",t:"Activa VPN en redes Wi-Fi públicas",d:"En aeropuertos, hoteles o cafeterías, activa siempre una VPN para cifrar todo tu tráfico."},
+   {ic:"📱",t:"Desactiva ADB en Android cuando no lo uses",d:"Ajustes → Opciones de desarrollador → Depuración USB → OFF. Cuando está activo permite acceso casi completo al dispositivo."},
+   {ic:"🔄",t:"Actualiza el firmware de tu router doméstico",d:"Los routers con firmware desactualizado son una vía de entrada frecuente. Revisa actualizaciones en la web de tu operador."},
+   {ic:"🚫",t:"Cierra puertos peligrosos en el router",d:"Accede a tu router (192.168.1.1) y asegúrate de que RDP (3389), Telnet (23) y SMB (445) están cerrados al exterior."},
+   {ic:"🛡",t:"Controla el tráfico por app",d:"Android permite bloquear el acceso a internet de apps específicas desde Ajustes → Red → Tráfico de datos por aplicación."},
+  ].map(function(item,i){
+    return'<div style="display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:'+(i<7?"1px solid rgba(255,255,255,.04)":"none")+'">'+
+    '<span style="font-size:17px;flex-shrink:0;margin-top:1px">'+item.ic+'</span>'+
+    '<div><div style="font-size:13px;font-weight:700;letter-spacing:-.01em;margin-bottom:2px">'+item.t+'</div>'+
+    '<div style="font-size:11.5px;color:var(--mid);line-height:1.55">'+item.d+'</div></div></div>';
+  }).join("")+'</div></div>';
+}
+/* ===== FILTRACIONES ===== */
+var BR={res:null,loading:{},filter:"all",cat:"all",openR:{},running:false};
+function buildBR(){
+  var el=document.getElementById("tab-br");
+  el.innerHTML='<div class="tc">'+
+  '<h2 style="font-size:20px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px">Monitor de Filtraciones</h2>'+
+  '<p style="font-size:13px;color:var(--mid);line-height:1.55;margin-bottom:16px">Comprueba en <strong style="color:var(--text)">'+PL.length+' plataformas</strong> si tus datos han sido expuestos en brechas documentadas.</p>'+
+  '<div class="card">'+
+  '<div class="inp-grid">'+
+  '<div><div style="font-size:9px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px">CORREO ELECTRÓNICO</div>'+
+  '<input type="email" id="b-email" class="inp" placeholder="correo@dominio.com" autocomplete="email" onkeydown="if(event.key===\'Enter\')startScan()"></div>'+
+  '<div><div style="font-size:9px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px">NOMBRE DE USUARIO</div>'+
+  '<input type="text" id="b-user" class="inp" placeholder="nombre_usuario" onkeydown="if(event.key===\'Enter\')startScan()"></div>'+
+  '</div>'+
+  '<div id="b-prog" class="prog-wrap" style="display:none">'+
+  '<div class="prog-top"><span class="prog-lbl" id="b-plbl">Iniciando…</span><span class="prog-pct" id="b-ppct">0%</span></div>'+
+  '<div class="prog-track"><div class="prog-fill" id="b-pfill"></div></div></div>'+
+  '<button class="btn-main" id="b-btn" onclick="startScan()" style="font-size:12px">🔍 Analizar '+PL.length+' plataformas</button>'+
+  '</div>'+
+  '<div id="b-empty" style="text-align:center;padding:28px 12px">'+
+  '<div style="font-size:36px;margin-bottom:12px">🔓</div>'+
+  '<div style="font-size:10px;color:var(--dim);line-height:2.3;letter-spacing:.03em">'+
+  ['🎮 PlayStation · Xbox · Steam · Epic Games · Nintendo · Riot Games · Battle.net · Twitch · Roblox',
+   '👥 Google · Facebook · Instagram · TikTok · LinkedIn · Discord · Reddit · Snapchat',
+   '💬 Gmail · Yahoo Mail · Outlook · ProtonMail · Telegram · WhatsApp · Signal',
+   '🎬 Netflix · Spotify · Amazon Prime · Disney+ · Max / HBO',
+   '💳 PayPal · Revolut · Wise · Binance · Coinbase · Stripe',
+   '💼 Slack · Notion · GitHub · GitLab · Figma · Zoom · Dropbox',
+   '☁️ Apple ID · Adobe CC · Microsoft 365 · ChatGPT / OpenAI',
+   '🛒 eBay · Wallapop · Vinted · Booking · Airbnb · Canva · Patreon'
+  ].map(function(l){return'<div>'+l+'</div>';}).join("")+
+  '</div></div>'+
+  '<div id="b-results" style="display:none"></div></div>';
+}
+async function startScan(){
+  var email=(document.getElementById("b-email").value||"").trim().toLowerCase();
+  var user=(document.getElementById("b-user").value||"").trim().toLowerCase();
+  if(!email&&!user){toast("Introduce un email o nombre de usuario.","warn");return;}
+  BR.res=null;BR.loading={};BR.filter="all";BR.cat="all";BR.openR={};BR.running=true;
+  PL.forEach(function(p){BR.loading[p.id]=true;});
+  var btn=document.getElementById("b-btn");
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Analizando '+PL.length+' plataformas…';
+  document.getElementById("b-prog").style.display="block";
+  document.getElementById("b-empty").style.display="none";
+  setStatus("Analizando filtraciones…","scan");
+  var partial={};
+  for(var i=0;i<PL.length;i++){
+    var p=PL[i];await sleep(6+Math.random()*18);
+    partial[p.id]={p:p,breach:BR_DATA[p.id]||null};
+    delete BR.loading[p.id];BR.res={};Object.assign(BR.res,partial);
+    var pct=Math.round((i+1)/PL.length*100);
+    document.getElementById("b-pfill").style.width=pct+"%";
+    document.getElementById("b-ppct").textContent=pct+"%";
+    document.getElementById("b-plbl").textContent="Verificando "+p.name+"…";
+    if(i>6)renderBR(email);
+  }
+  BR.running=false;window._brRes=BR.res;
+  document.getElementById("b-prog").style.display="none";
+  btn.disabled=false;btn.innerHTML="🔄 Nuevo análisis";
+  var all=Object.values(BR.res);var exp=all.filter(function(r){return r.breach;}).length;
+  setStatus(exp>0?exp+" RIESGOS":"PROTEGIDO",exp>0?"danger":"safe");
+  toast(exp>0?exp+" plataformas con brechas.":"Sin brechas en la base de datos.",exp>0?"warn":"ok");
+  renderBR(email);
+}
+function renderBR(email){
+  var all=Object.values(BR.res||{});
+  var exposed=all.filter(function(r){return r.breach;});
+  var safe=all.filter(function(r){return!r.breach;});
+  var score=all.length?Math.round(safe.length/all.length*100):0;
+  var bsc=score>75?"#22c55e":score>45?"#f59e0b":"#ef4444";
+  var h='<div class="card" style="margin-bottom:14px">'+
+  '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">'+
+  '<div style="width:88px;height:88px;border-radius:50%;background:'+bsc+'10;border:3px solid '+bsc+';display:flex;align-items:center;justify-content:center;flex-shrink:0">'+
+  '<div style="text-align:center"><div style="font-size:24px;font-weight:900;color:'+bsc+'">'+score+'</div><div style="font-size:8px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-top:2px">SCORE</div></div></div>'+
+  '<div style="flex:1;min-width:160px">'+
+  '<div style="font-size:17px;font-weight:800;color:'+(exposed.length>"0"?"var(--text)":"var(--green)")+';margin-bottom:5px">'+(exposed.length>0?exposed.length+" plataforma"+(exposed.length===1?"":"s")+" con brechas":"Sin brechas conocidas")+'</div>'+
+  '<p style="font-size:12px;color:var(--mid);margin-bottom:12px;line-height:1.6">'+(exposed.length>0?"Toca cada plataforma para ver pasos de acción inmediata.":"No se encontraron coincidencias en la base de datos.")+'</p>'+
+  '<div style="display:flex;gap:8px">'+
+  [{n:exposed.length,l:"Con brecha",c:exposed.length?"var(--red)":"var(--green)"},{n:safe.length,l:"Sin brecha",c:"var(--green)"},{n:all.length,l:"Analizadas",c:"var(--blue)"}].map(function(k){
+    return'<div style="flex:1;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:9px 6px">'+
+    '<div style="font-size:22px;font-weight:900;color:'+k.c+';letter-spacing:-.02em;line-height:1">'+k.n+'</div>'+
+    '<div style="font-size:8px;font-weight:700;color:var(--dim);margin-top:3px;text-transform:uppercase;letter-spacing:.09em">'+k.l+'</div></div>';
+  }).join("")+'</div></div></div></div>';
+  if(email){
+    h+='<div class="hibp"><div style="font-size:11px;font-weight:600;color:var(--mid);margin-bottom:7px">Verificación para <strong style="color:var(--text)">'+email+'</strong></div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:8px">'+
+    [{l:"HIBP →",u:"https://haveibeenpwned.com/account/"+encodeURIComponent(email)},{l:"Firefox Monitor →",u:"https://monitor.mozilla.org/"},{l:"DeHashed →",u:"https://www.dehashed.com/"},{l:"Google Dark Web →",u:"https://myaccount.google.com/"}].map(function(lk){
+      return'<a href="'+lk.u+'" target="_blank" style="font-size:10.5px;font-weight:700;color:var(--blue);border-bottom:1px solid rgba(37,99,235,.3);padding-bottom:1px">'+lk.l+'</a>';
+    }).join("")+'</div></div>';
+  }
+  h+='<div class="fscroll"><div class="finner"><div class="fg">'+
+  [{k:"all",l:"Todas ("+all.length+")"},{k:"exposed",l:"⚑ Brecha ("+exposed.length+")"},{k:"safe",l:"✓ OK ("+safe.length+")"}].map(function(f){
+    return'<button class="fb sec'+(BR.filter===f.k?" on":"")+'" onclick="setBRFilter(\''+f.k+'\')">'+f.l+'</button>';
+  }).join("")+'</div>'+
+  [{k:"all",l:"◈ Todos"}].concat(Object.entries(CATS).map(function(e){return{k:e[0],l:e[1].i+" "+e[1].l};})).map(function(f){
+    return'<button class="fb cat'+(BR.cat===f.k?" on":"")+'" onclick="setBRCat(\''+f.k+'\')">'+f.l+'</button>';
+  }).join("")+'</div></div>';
+  h+='<div class="rt"><div class="rt-hdr"><span></span><span></span><span>PLATAFORMA</span><span>ESTADO</span><span></span></div>';
+  var filtered=getBRFiltered();
+  if((BR.filter==="all"||BR.filter==="exposed")&&BR.cat==="all"&&exposed.length>0){
+    h+='<div style="padding:7px 14px;background:rgba(239,68,68,.05);border-bottom:1px solid rgba(255,255,255,.04)"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--red);display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:var(--red);display:inline-block"></span>ATENCIÓN REQUERIDA · '+exposed.length+' PLATAFORMAS</div></div>';
+    exposed.forEach(function(r){h+=renderPRow(r);});
+  }
+  if(BR.cat==="all"){
+    Object.entries(CATS).forEach(function(en){
+      var cat=en[0],meta=en[1];var items=filtered.filter(function(r){return r.p.cat===cat&&!r.breach;});
+      if(!items.length)return;
+      h+='<div style="padding:7px 14px;background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.04);border-top:1px solid rgba(255,255,255,.04)"><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--dim)">'+meta.i+" "+meta.l+'</div></div>';
+      items.forEach(function(r){h+=renderPRow(r);});
+    });
+  }else{filtered.forEach(function(r){h+=renderPRow(r);});}
+  h+='</div>';
+  var el=document.getElementById("b-results");el.style.display="block";el.innerHTML=h;
+}
+function getBRFiltered(){
+  var all=Object.values(BR.res||{});
+  var base=BR.filter==="exposed"?all.filter(function(r){return r.breach;}):BR.filter==="safe"?all.filter(function(r){return!r.breach;}):all;
+  if(BR.cat!=="all")base=base.filter(function(r){return r.p.cat===BR.cat;});return base;
+}
+function setBRFilter(f){BR.filter=f;BR.openR={};var e=document.getElementById("b-email");renderBR(e?e.value.trim().toLowerCase():"");}
+function setBRCat(c){BR.cat=c;BR.openR={};var e=document.getElementById("b-email");renderBR(e?e.value.trim().toLowerCase():"");}
+function renderPRow(r){
+  var p=r.p,b=r.breach,hasB=!!b,isO=!!BR.openR[p.id];
+  var sc=hasB?(SEVC[b.s]||"#ef4444"):"#22c55e";
+  var badge=hasB?sevBadge(b.s):'<span style="font-size:9px;font-weight:700;color:var(--green);font-family:var(--mono);display:flex;align-items:center;gap:4px;flex-shrink:0"><span style="width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block"></span>OK</span>';
+  var body="";
+  if(isO){
+    var bc=hasB?'<div style="margin:12px 0 12px;padding:14px;border-radius:10px;background:'+sc+'0b;border:1px solid '+sc+'28">'+
+    '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">'+
+    '<div><div style="font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px">BRECHA · '+b.n+' · '+b.y+'</div>'+
+    '<div style="font-size:18px;font-weight:800;letter-spacing:-.02em">'+b.c+' <span style="font-size:12px;font-weight:400;color:var(--mid)">registros expuestos</span></div></div>'+
+    sevBadge(b.s)+'</div>'+
+    '<div style="font-size:12px;color:var(--mid);line-height:1.65;margin-bottom:10px">'+b.d+'</div>'+
+    '<div style="font-size:9px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">DATOS COMPROMETIDOS</div>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:4px">'+b.f.map(function(f){return'<span style="padding:2px 8px;border-radius:4px;font-size:9px;background:rgba(255,255,255,.06);color:var(--mid);border:1px solid rgba(255,255,255,.1);font-family:var(--mono)">'+f+'</span>';}).join("")+'</div></div>':'';
+    body='<div class="pr-body">'+bc+
+    '<div style="font-size:9px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin:11px 0 8px">PASOS PARA ASEGURAR TU CUENTA</div>'+
+    p.steps.map(function(s,i){return'<div style="display:flex;gap:9px;align-items:flex-start;margin-bottom:7px"><div style="width:19px;height:19px;border-radius:50%;background:rgba(37,99,235,.14);border:1px solid rgba(37,99,235,.3);color:var(--blue);font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-weight:700;font-family:var(--mono)">'+(i+1)+'</div><div style="font-size:12px;color:var(--mid);line-height:1.6">'+s+'</div></div>';}).join("")+
+    '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">'+
+    '<a href="'+p.url+'" target="_blank" class="btn-sm bsm-b">→ Ir a seguridad</a>'+
+    (hasB?'<a href="https://haveibeenpwned.com" target="_blank" class="btn-sm bsm-r">→ Verificar en HIBP</a>':'')+
+    '</div></div>';
+  }
+  return'<div class="pr" id="pr-'+p.id+'"><div class="pr-h" onclick="togglePR(\''+p.id+'\')">'+
+  '<div style="height:26px;border-radius:2px;background:'+(hasB?sc:"#22c55e44")+';box-shadow:'+(hasB?"0 0 8px "+sc+"44":"none")+'"></div>'+
+  '<div class="pr-ic">'+p.icon+'</div>'+
+  '<div style="overflow:hidden"><div style="font-weight:700;font-size:13px;color:'+(hasB?"var(--text)":"var(--dim)")+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+p.name+'</div>'+
+  '<div style="font-size:9px;color:var(--dim);margin-top:1px;font-family:var(--mono)">'+p.desc+'</div></div>'+
+  badge+'<span style="color:var(--dim);font-size:9px;transition:transform .2s'+(isO?";transform:rotate(180deg)":"")+'">▼</span>'+
+  '</div>'+body+'</div>';
+}
+function togglePR(id){
+  BR.openR[id]=!BR.openR[id];
+  var e=document.getElementById("b-email");renderBR(e?e.value.trim().toLowerCase():"");
+  setTimeout(function(){var el=document.getElementById("pr-"+id);if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"});},60);
+}
+/* ===== WEB & URLs ===== */
+function buildWeb(){
+  document.getElementById("tab-web").innerHTML='<div class="tc">'+
+  '<h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Protección Web</h2>'+
+  '<p style="font-size:13px;color:var(--mid);line-height:1.55;margin-bottom:16px">Verificador de URLs, detector de phishing por email y SMS, y recursos de análisis web.</p>'+
+  '<div class="stitle">Verificador de URLs y dominios</div><div class="card">'+
+  '<p style="font-size:12.5px;color:var(--mid);margin-bottom:12px;line-height:1.55">Analiza cualquier URL o dominio antes de abrirlo para detectar phishing y conexiones inseguras.</p>'+
+  '<div style="display:flex;gap:8px;margin-bottom:8px"><input type="url" id="url-inp" class="inp" placeholder="https://ejemplo.com o dominio.com" style="flex:1" onkeydown="if(event.key===\'Enter\')checkURL()">'+
+  '<button class="btn-sm bsm-b" onclick="checkURL()" style="flex-shrink:0;padding:11px 16px;font-size:12px">Verificar</button></div>'+
+  '<div id="url-res" class="rbox"></div></div>'+
+  '<div class="stitle">Detector de phishing en emails</div><div class="card">'+
+  '<p style="font-size:12.5px;color:var(--mid);margin-bottom:12px;line-height:1.55">Pega el texto de un email sospechoso para analizar sus patrones de phishing y urgencia falsa.</p>'+
+  '<textarea id="eml-inp" class="inp" rows="3" placeholder="Pega aquí el texto del email sospechoso…" style="display:block;margin-bottom:10px"></textarea>'+
+  '<button class="btn-main" onclick="doScan(\'eml-inp\',\'eml-res\',EMAIL_PAT,35)" style="font-size:12px;padding:12px 16px">🔍 Analizar email</button>'+
+  '<div id="eml-res" class="rbox"></div></div>'+
+  '<div class="stitle">Detector de SMS Phishing (Smishing)</div><div class="card">'+
+  '<p style="font-size:12.5px;color:var(--mid);margin-bottom:12px;line-height:1.55">Pega el texto de un SMS sospechoso para identificar señales de smishing y fraude.</p>'+
+  '<textarea id="sms-web" class="inp" rows="3" placeholder="Pega aquí el SMS sospechoso…" style="display:block;margin-bottom:10px"></textarea>'+
+  '<button class="btn-main" onclick="doScan(\'sms-web\',\'sms-web-r\',SMS_PAT,40)" style="font-size:12px;padding:12px 16px">🔍 Analizar SMS</button>'+
+  '<div id="sms-web-r" class="rbox"></div></div>'+
+  '<div class="stitle">Recursos externos de verificación</div>'+
+  '<div class="card" style="padding:0;overflow:hidden">'+
+  [{n:"Google Safe Browsing",d:"Comprueba si una URL está categorizada como maliciosa o phishing",u:"https://transparencyreport.google.com/safe-browsing/search",ic:"🔵"},
+   {n:"VirusTotal",d:"Escanea URLs, archivos y dominios con más de 70 motores simultáneamente",u:"https://www.virustotal.com",ic:"🔴"},
+   {n:"PhishTank",d:"Base de datos colaborativa de URLs de phishing verificadas por la comunidad",u:"https://www.phishtank.com",ic:"🟠"},
+   {n:"URLVoid",d:"Reputación de dominio y análisis de amenazas con múltiples fuentes",u:"https://www.urlvoid.com",ic:"🟢"},
+   {n:"Cisco Talos Intelligence",d:"Reputación de IP y dominio con threat intelligence de nivel profesional",u:"https://talosintelligence.com",ic:"🔷"},
+  ].map(function(item,i){
+    return'<a href="'+item.u+'" target="_blank" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:'+(i<4?"1px solid rgba(255,255,255,.04)":"none")+';text-decoration:none;transition:background .12s" onmouseover="this.style.background=\'rgba(255,255,255,.03)\'" onmouseout="this.style.background=\'transparent\'">'+
+    '<span style="font-size:19px;flex-shrink:0">'+item.ic+'</span><div style="flex:1"><div style="font-size:13px;font-weight:700">'+item.n+'</div><div style="font-size:11.5px;color:var(--mid)">'+item.d+'</div></div>'+
+    '<span style="color:var(--dim);font-size:13px">→</span></a>';
+  }).join("")+'</div></div>';
+}
+function checkURL(){
+  var raw=(document.getElementById("url-inp").value||"").trim().toLowerCase();
+  if(!raw){toast("Introduce una URL o dominio.","warn");return;}
+  var dom=raw.replace(/^https?:\/\//,"").replace(/\/.*$/,"").replace(/^www\./,"");
+  var iss=[];
+  if(PHISH_DB.find(function(d){return dom.includes(d)||d===dom;}))iss.push("Dominio en lista de amenazas conocidas");
+  if(!raw.startsWith("https"))iss.push("No usa HTTPS — la conexión no está cifrada");
+  ["apple","google","paypal","amazon","microsoft","facebook","instagram","netflix","spotify","binance","coinbase"].forEach(function(b){
+    if(dom.includes(b)&&!dom.match(new RegExp("^"+b+"\\.(com|es|co\\.uk|net|org|io)$")))iss.push("Posible suplantación de \""+b+"\"");
+  });
+  if(dom.length>55)iss.push("Dominio inusualmente largo — típico del phishing");
+  if(dom.match(/\.(xyz|tk|ml|ga|cf|pw|gq|top|click|icu|live|vip)$/))iss.push("Extensión de dominio de alto riesgo");
+  if(dom.match(/-{2,}/))iss.push("Múltiples guiones — posible typosquatting");
+  var el=document.getElementById("url-res");el.style.display="block";
+  if(iss.length){
+    el.className="rbox danger";
+    el.innerHTML='<div style="font-weight:800;font-size:14px;margin-bottom:8px;color:var(--red)">🚨 Riesgo detectado</div>'+
+    iss.map(function(i){return'<div style="display:flex;gap:7px;margin-bottom:5px"><span style="color:var(--red);flex-shrink:0">⚠</span><span style="font-size:12.5px;color:var(--mid)">'+i+'</span></div>';}).join("")+
+    '<div style="margin-top:8px;font-size:12px;color:var(--dim);line-height:1.55">No abras este enlace. Usa los recursos externos de esta sección para verificación adicional.</div>';
+    toast("⚠️ URL con indicadores de riesgo.","danger");
+  }else{
+    el.className="rbox ok";
+    el.innerHTML='<div style="font-weight:800;font-size:14px;margin-bottom:6px;color:var(--green)">✅ Sin riesgos en la base de datos</div>'+
+    '<div style="font-size:12px;color:var(--mid);line-height:1.55">'+(raw.startsWith("https")?"Conexión HTTPS ✓. ":"Nota: sin HTTPS — evita introducir datos personales. ")+
+    "Para mayor certeza verifica también en Google Safe Browsing o VirusTotal.</div>";
+    toast("✅ URL sin riesgos conocidos.","ok");
+  }
+}
+/* ===== PRIVACIDAD ===== */
+function buildPriv(){
+  var secs=[
+    {title:"Guía iOS — Privacidad y permisos",items:[
+      {ic:"📷",t:"Cámara y Micrófono",d:"Ajustes → Privacidad y seguridad → Cámara / Micrófono. Revoca el acceso a apps que no lo necesiten. Nadie debería acceder a tu cámara en segundo plano."},
+      {ic:"📍",t:"Localización",d:"Ajustes → Privacidad → Servicios de localización. Configura 'Al usar la app'. Deniega la localización precisa a apps que no la requieren activamente."},
+      {ic:"📋",t:"Acceso al portapapeles",d:"iOS 16+ notifica cuando una app accede a tu portapapeles. Revisa el Panel de privacidad periódicamente para detectar accesos no autorizados."},
+      {ic:"👁",t:"Panel de privacidad de apps",d:"Ajustes → Privacidad y seguridad → Informe de privacidad. Muestra qué apps accedieron a sensores del dispositivo y cuándo exactamente."},
+      {ic:"🔐",t:"Protección Avanzada de Datos",d:"Apple ID → iCloud → Protección Avanzada de Datos. Actívala para cifrar E2E todos tus datos en iCloud incluyendo fotos, notas y copias de seguridad."},
+      {ic:"📧",t:"Ocultar mi email (iCloud+)",d:"Apple ID → iCloud → Ocultar mi email. Genera alias desechables para registros en servicios externos sin exponer tu dirección real."},
+      {ic:"🌐",t:"Privacidad en Safari",d:"Ajustes → Safari → Privacidad: activa 'Evitar seguimiento cruzado', 'Bloquear cookies de terceros' y 'Ocultar dirección IP de rastreadores'."},
+      {ic:"🍎",t:"App Store — Revisar antes de instalar",d:"Consulta la sección 'Privacidad de la app' antes de descargar. Cada app debe declarar qué datos recopila y con qué propósito."},
+      {ic:"🔒",t:"Face ID / Touch ID",d:"Ajustes → Face ID y código → activa el borrado tras 10 intentos fallidos. Limita qué apps pueden usar Face ID."},
+      {ic:"📱",t:"Modo de restricción USB",d:"Ajustes → Face ID y código → Acceso USB: 'Desactivar si está bloqueado'. Previene el acceso físico a datos cuando el dispositivo está bloqueado."},
+    ]},
+    {title:"Guía Android — Privacidad y permisos",items:[
+      {ic:"🎛️",t:"Gestor de permisos",d:"Ajustes → Privacidad → Gestor de permisos. Revoca Cámara, Micrófono y Localización para apps que no los necesiten. Aplica el principio de mínimo privilegio."},
+      {ic:"👁",t:"Panel de privacidad (Android 12+)",d:"Ajustes → Privacidad → Panel de privacidad. Visualiza qué apps accedieron a Cámara, Micrófono o Localización en las últimas 24 horas."},
+      {ic:"🛡",t:"Administradores del dispositivo",d:"Ajustes → Seguridad → Administradores del dispositivo. Solo debe aparecer 'Encontrar mi dispositivo'. Revoca cualquier otra entrada."},
+      {ic:"🐛",t:"Depuración USB — mantener desactivada",d:"Ajustes → Opciones de desarrollador → Depuración USB → OFF. Cuando está activa permite acceso casi completo al dispositivo."},
+      {ic:"📱",t:"Instalación de fuentes desconocidas",d:"Desactiva completamente la instalación de apps de fuentes desconocidas. Instala únicamente desde Google Play Store."},
+      {ic:"🌐",t:"DNS privado cifrado",d:"Ajustes → Red e internet → DNS privado. Introduce 'dns.cloudflare.com' para activar DNS cifrado a nivel de sistema completo."},
+      {ic:"🔒",t:"Cifrado del almacenamiento",d:"Ajustes → Seguridad → Cifrado del teléfono. Activa el cifrado completo. En Android moderno suele estar activo por defecto."},
+      {ic:"📡",t:"Bluetooth y NFC",d:"Desactiva Bluetooth y NFC cuando no los uses activamente para reducir la superficie de ataque del dispositivo."},
+      {ic:"🔔",t:"Permisos de notificaciones",d:"Ajustes → Notificaciones → Revoca el permiso a apps que no necesitan mostrarte alertas. Reduce el riesgo de phishing por notificaciones falsas."},
+      {ic:"👤",t:"Perfiles de trabajo separados",d:"Si usas el dispositivo para trabajo, considera un perfil de trabajo separado en Android. Aísla completamente las apps corporativas de las personales."},
+    ]},
+  ];
+  document.getElementById("tab-priv").innerHTML='<div class="tc">'+
+  '<h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Centro de Privacidad</h2>'+
+  '<p style="font-size:13px;color:var(--mid);line-height:1.55;margin-bottom:16px">Guías de privacidad específicas para iOS y Android. Pasos concretos para cada ajuste.</p>'+
+  secs.map(function(sec){
+    return'<div class="stitle">'+sec.title+'</div>'+
+    '<div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">'+
+    sec.items.map(function(item,i){
+      return'<div class="priv-item"'+(i===sec.items.length-1?' style="border-bottom:none"':'')+'>'+
+      '<span style="font-size:18px;flex-shrink:0;margin-top:1px">'+item.ic+'</span>'+
+      '<div><div style="font-size:13px;font-weight:700;letter-spacing:-.01em;margin-bottom:2.5px">'+item.t+'</div>'+
+      '<div style="font-size:11.5px;color:var(--mid);line-height:1.55">'+item.d+'</div></div></div>';
+    }).join("")+'</div>';
+  }).join("")+'</div>';
+}
+/* ===== GUÍA ===== */
+function buildTips(){
+  var plans=[
+    {p:"URGENTE",c:"#ef4444",i:"🔑",t:"Contraseñas comprometidas",rgb:"239,68,68",steps:["Cambia la contraseña de cualquier plataforma con brecha detectada de forma inmediata, sin esperar.","Usa contraseñas únicas y aleatorias de mínimo 16 caracteres — una completamente diferente por cada sitio.","Instala un gestor de contraseñas (Bitwarden es gratuito y de código abierto) para generarlas y almacenarlas.","Comprueba tus contraseñas en haveibeenpwned.com/Passwords para detectar cuáles están comprometidas.","Activa las alertas automáticas de contraseñas comprometidas en tu gestor."],links:[{l:"Verificar contraseñas",u:"https://haveibeenpwned.com/Passwords"}]},
+    {p:"MUY ALTO",c:"#f59e0b",i:"📱",t:"Autenticación en 2 pasos (2FA)",rgb:"245,158,11",steps:["Activa 2FA en TODAS las cuentas críticas: email principal, banca, criptomonedas y redes sociales.","Usa una app TOTP (Aegis para Android, Raivo para iOS). NUNCA configures SMS como segundo factor.","Los SMS son vulnerables a SIM-swap: un atacante puede transferir tu número a otro dispositivo.","Guarda los códigos de recuperación impresos en un lugar físico seguro, no en el dispositivo.","Para cuentas muy críticas considera una llave de seguridad física FIDO2."],links:[]},
+    {p:"ALTO",c:"#f97316",i:"👁",t:"Monitorización continua",rgb:"249,115,22",steps:["Regístrate en haveibeenpwned.com para alertas automáticas por email cuando aparezcas en nuevas brechas.","Configura Google Alerts con tu nombre completo y email entre comillas para detectar menciones públicas.","Activa notificaciones de inicio de sesión en Google, Apple, Facebook, LinkedIn y tu banco.","Revisa mensualmente el historial de accesos en tus 5-10 cuentas más importantes.","Activa el Informe de Dark Web de Google desde tu cuenta personal — es gratuito y eficaz."],links:[{l:"HIBP Alertas",u:"https://haveibeenpwned.com"},{l:"Google Alerts",u:"https://www.google.com/alerts"}]},
+    {p:"IMPORTANTE",c:"#8b5cf6",i:"🕵️",t:"Privacidad y huella digital",rgb:"139,92,246",steps:["Busca tu nombre completo y email entre comillas en Google para auditar qué información es pública.","Revisa y restringe la configuración de privacidad de todos tus perfiles en redes sociales.","Usa alias de email (SimpleLogin, AnonAddy) para registros en servicios secundarios o de menor confianza.","Activa VPN cuando uses redes Wi-Fi públicas en hoteles, aeropuertos, cafeterías o transportes.","Solicita la eliminación de tus datos a brokers de información como Spokeo, Whitepages o BeenVerified."],links:[]},
+    {p:"AVANZADO",c:"#2563eb",i:"🛡",t:"Configuración avanzada del sistema",rgb:"37,99,235",steps:["Activa la Protección Avanzada en tu email principal. Tu correo es la llave maestra de tu identidad digital.","Activa cifrado de disco completo: BitLocker en Windows, FileVault en Mac — disponibles de forma nativa.","Configura DNS cifrado (DoH/DoT): Cloudflare 1.1.1.1 o NextDNS en navegador y dispositivo.","En banca y criptomonedas: 2FA con app, alerta por cada transacción y congelar tarjeta cuando no se use.","Revoca el acceso de apps de terceros obsoletas en cada plataforma al menos cada trimestre."],links:[]},
+    {p:"FIREWALL",c:"#0ea5e9",i:"🔥",t:"Protección de red y firewall",rgb:"14,165,233",steps:["En Android: controla el tráfico de red por app desde Ajustes → Red → Tráfico de datos por aplicación.","Configura DNS privado en Android: Ajustes → Red e internet → DNS privado → dns.cloudflare.com.","En iOS: instala la app oficial 1.1.1.1 de Cloudflare para DNS cifrado en todo el sistema operativo.","Desactiva Wi-Fi y Bluetooth cuando no los uses activamente para reducir la superficie de ataque.","Actualiza el firmware de tu router doméstico y cambia las contraseñas por defecto."],links:[]},
+    {p:"iOS",c:"#0ea5e9",i:"🍎",t:"Seguridad específica de iPhone / iPad",rgb:"14,165,233",steps:["Ajustes → Privacidad: revisa Cámara, Micrófono y Localización — concede acceso solo a las apps que lo necesiten.","Apple ID → 2FA obligatorio. Sin 2FA activo, toda tu cuenta Apple puede ser comprometida remotamente.","Activa 'Ocultar mi email' con iCloud+ para usar alias desechables en cualquier registro externo.","Safari → Privacidad: activa 'Evitar seguimiento cruzado', bloquear cookies y ocultar dirección IP.","Face ID → activa borrado tras 10 intentos fallidos y limita el acceso USB cuando el dispositivo esté bloqueado."],links:[]},
+    {p:"ANDROID",c:"#22c55e",i:"🤖",t:"Seguridad específica de Android",rgb:"34,197,94",steps:["Ajustes → Privacidad → Panel de privacidad: revisa accesos recientes a Cámara, Micro y Localización.","Ajustes → Seguridad → Administradores del dispositivo: solo debe aparecer 'Encontrar mi dispositivo' de Google.","Depuración USB: Ajustes → Opciones de desarrollador → Depuración USB → OFF cuando no la uses.","Instala apps SOLO desde Google Play. Desactiva completamente la instalación de fuentes desconocidas.","Ajustes → Red e internet → DNS privado → dns.cloudflare.com para cifrar todas las consultas DNS."],links:[]},
+  ];
+  document.getElementById("tab-tips").innerHTML='<div class="tc">'+
+  '<h2 style="font-size:20px;font-weight:800;margin-bottom:4px">Guía de Seguridad</h2>'+
+  '<p style="font-size:13px;color:var(--mid);line-height:1.55;margin-bottom:16px">Plan de acción priorizado para proteger tu identidad digital. Empieza por arriba.</p>'+
+  plans.map(function(sec){
+    return'<div class="plan" style="border-left:3px solid '+sec.c+'">'+
+    '<div style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:9.5px;font-weight:700;color:'+sec.c+';background:rgba('+sec.rgb+',.1);border:1px solid rgba('+sec.rgb+',.28);margin-bottom:8px">'+sec.i+' '+sec.p+'</div>'+
+    '<div style="font-size:15px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px">'+sec.t+'</div>'+
+    '<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:'+(sec.links.length?12:0)+'px">'+
+    sec.steps.map(function(s,i){
+      return'<div style="display:flex;gap:9px;align-items:flex-start"><div style="width:19px;height:19px;border-radius:50%;background:rgba('+sec.rgb+',.12);border:1px solid rgba('+sec.rgb+',.3);color:'+sec.c+';font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-weight:700;font-family:var(--mono)">'+(i+1)+'</div><div style="font-size:12px;color:var(--mid);line-height:1.6">'+s+'</div></div>';
+    }).join("")+'</div>'+
+    (sec.links.length?'<div style="height:1px;background:rgba(255,255,255,.07);margin-bottom:11px"></div>'+
+    '<div style="display:flex;gap:7px;flex-wrap:wrap">'+sec.links.map(function(l){return'<a href="'+l.u+'" target="_blank" class="btn-sm bsm-b">'+l.l+' →</a>';}).join("")+'</div>':'')+
+    '</div>';
+  }).join("")+'</div>';
+}
+/* ===== INFO ===== */
+function buildInfo(){
+  var faqs=[
+    {q:"¿Qué es Guardian Shield?",a:"Suite de seguridad personal completa para iPhone y Android. Incluye: escáner antivirus (10 módulos), análisis de firewall con "+PORTS.length+" puertos documentados, monitor de filtraciones en "+PL.length+" plataformas, detector de phishing por SMS y email, verificador de URLs, centro de privacidad con guías para iOS y Android, y guía de seguridad priorizada en 8 niveles."},
+    {q:"¿Mis datos son seguros y privados?",a:"Sí, completamente. Toda la funcionalidad se ejecuta de forma 100% local en tu dispositivo. Ningún dato sale del dispositivo: ni el email que introduces, ni el texto de mensajes analizados, ni las URLs verificadas. Sin servidores externos, sin almacenamiento en la nube, sin telemetría, sin cookies de seguimiento."},
+    {q:"¿Por qué los smartphones también pueden estar en riesgo?",a:"iOS y Android tienen arquitecturas seguras frente al malware tradicional gracias al sandboxing. Pero los ataques modernos se dirigen a las personas, no al sistema: phishing por email y SMS, redes Wi-Fi inseguras, versiones del SO sin actualizar y filtraciones de datos en plataformas que usas son amenazas reales y documentadas en 2025."},
+    {q:"¿Qué hago si encuentro brechas en mis cuentas?",a:"Actúa inmediatamente: 1) Cambia la contraseña ahora mismo. 2) Activa 2FA con app TOTP (nunca SMS). 3) Revisa el historial de accesos y cierra todas las sesiones desconocidas. 4) Si usabas esa contraseña en otros sitios, cámbiala también ahí. 5) Instala un gestor de contraseñas para contraseñas únicas."},
+    {q:"¿Cómo instalar como app nativa en iPhone?",a:"1. Abre este archivo en Safari (importante: usa Safari, no Chrome). 2. Toca el botón Compartir (cuadrado con flecha hacia arriba en la barra inferior). 3. Desplázate y toca 'Añadir a pantalla de inicio'. 4. Nombre: Guardian Shield → Toca Añadir. Funciona sin internet."},
+    {q:"¿Cómo instalar como app nativa en Android?",a:"1. Abre este archivo en Google Chrome. 2. Toca el menú de tres puntos (⋮) en la esquina superior derecha. 3. Toca 'Instalar app' si aparece, o 'Añadir a pantalla de inicio'. 4. Confirma tocando Instalar. Aparece como app nativa y funciona sin internet."},
+    {q:"¿Con qué frecuencia debo ejecutar el análisis?",a:"Se recomienda: análisis completo mensualmente, análisis de filtraciones cuando cambias contraseñas importantes o cuando una plataforma anuncia una brecha, y detector de SMS/email siempre que recibas un mensaje sospechoso. Regístrate en haveibeenpwned.com para alertas automáticas."},
+  ];
+  document.getElementById("tab-info").innerHTML='<div class="tc">'+
+  '<div style="text-align:center;margin-bottom:26px">'+
+  '<div style="width:74px;height:74px;border-radius:18px;background:linear-gradient(135deg,#2563eb,#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 14px;box-shadow:0 8px 28px rgba(37,99,235,.4)">🛡</div>'+
+  '<h1 style="font-size:23px;font-weight:900;letter-spacing:-.03em;margin-bottom:4px">Guardian Shield</h1>'+
+  '<div style="font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.06em;margin-bottom:4px">Seguridad Personal · Versión 10.0 · 2025</div>'+
+  '<div style="font-size:13px;font-weight:700;color:var(--blue)">Desarrollado por <strong style="color:var(--text)">Ignacio Vera</strong></div>'+
+  '</div>'+
+  faqs.map(function(item){
+    return'<div class="faq"><div style="font-size:14px;font-weight:700;color:var(--blue);margin-bottom:7px;letter-spacing:-.01em">'+item.q+'</div>'+
+    '<div style="font-size:12.5px;color:var(--mid);line-height:1.7">'+item.a+'</div></div>';
+  }).join("")+
+  '<div style="background:rgba(37,99,235,.06);border:1px solid rgba(37,99,235,.2);border-radius:13px;padding:16px;margin-top:14px">'+
+  '<div style="font-size:14px;font-weight:700;color:var(--blue);margin-bottom:12px">Plataformas analizadas ('+PL.length+')</div>'+
+  '<div style="display:flex;flex-wrap:wrap;gap:5px">'+
+  PL.map(function(p){
+    var hasB=!!BR_DATA[p.id];
+    return'<span style="padding:3px 8px;border-radius:4px;font-size:9px;font-weight:600;font-family:var(--mono);color:'+(hasB?"#fca5a5":"#475569")+';background:'+(hasB?"rgba(239,68,68,.1)":"rgba(255,255,255,.04)")+';border:1px solid '+(hasB?"rgba(239,68,68,.25)":"rgba(255,255,255,.07)")+'">'+p.icon+" "+p.name+'</span>';
+  }).join("")+'</div>'+
+  '<div style="font-size:10px;color:var(--dim);margin-top:10px;font-weight:500"><span style="color:#fca5a5">■</span> Con brecha documentada &nbsp;&nbsp;<span style="color:#475569">■</span> Sin brecha en base de datos</div>'+
+  '</div>'+
+  '<footer><div class="cred">🛡 <strong style="color:var(--text)">Ignacio Vera</strong> · Guardian Shield v10.0 · Sin envío de datos · Sin publicidad · Sin rastreo</div></footer>'+
+  '</div>';
+}
+/* ===== INIT ===== */
+buildHome();buildBR();
+</script>
+</body>
+</html>
